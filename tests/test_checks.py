@@ -1,6 +1,8 @@
 import pytest
+from typer.testing import CliRunner
 
 from fairclear import Regime, check, load_rules
+from fairclear.cli import app
 
 FULL_EXAMPLE = (
     "Representative example: borrow £5,000 over 36 months at 9.9% APR (fixed). "
@@ -68,6 +70,18 @@ def test_judgement_rules_are_skipped_not_run():
     report = check("Hello", [Regime.CREDIT])
     assert "fair-clear-not-misleading" in report.skipped
     assert report.passed
+
+
+def test_cli_exit_code_and_output(tmp_path):
+    promo = tmp_path / "promo.txt"
+    promo.write_text("Borrow at 9.9% APR today.")
+    result = CliRunner().invoke(app, ["check", str(promo), "--regime", "credit"])
+    assert result.exit_code == 1
+    assert "CONC 3.5.5R" in result.output
+
+    promo.write_text(FULL_EXAMPLE)
+    result = CliRunner().invoke(app, ["check", str(promo), "--regime", "credit"])
+    assert result.exit_code == 0
 
 
 # Regression tests from the first deep-review-cheap run (F1-F8).
@@ -152,6 +166,30 @@ def test_f7_reworded_crypto_warning_is_not_the_prescribed_one(warning):
 def test_f7_crypto_keywords():
     assert "crypto-missing-risk-warning" in rule_ids("Buy digital assets today.", Regime.CRYPTO)
     assert "crypto-missing-risk-warning" not in rule_ids("Collect loyalty tokens.", Regime.CRYPTO)
+
+
+@pytest.mark.parametrize("make_path", ["missing", "directory", "not_utf8"])
+def test_f1_unreadable_input_exits_2_not_1(tmp_path, make_path):
+    path = tmp_path / "promo.txt"
+    if make_path == "directory":
+        path.mkdir()
+    elif make_path == "not_utf8":
+        path.write_bytes(b"\xff\xfe Borrow at 9.9% APR")
+    result = CliRunner().invoke(app, ["check", str(path), "--regime", "credit"])
+    assert result.exit_code == 2
+    assert "can't read" in result.output
+
+
+def test_f8_stdin_and_json():
+    import json
+
+    result = CliRunner().invoke(
+        app, ["check", "-", "-r", "credit", "--json"], input="Borrow at 9.9% APR."
+    )
+    assert result.exit_code == 1
+    report = json.loads(result.output)
+    assert report["findings"][0]["rule_id"] == "rate-without-representative-example"
+    assert "fair-clear-not-misleading" in report["skipped"]
 
 
 # Regression tests from the second deep-review-cheap run.
