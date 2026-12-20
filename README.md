@@ -4,10 +4,62 @@ Check UK financial promotions against FCA rules before they go live.
 
 fairclear reads marketing copy, such as an ad, an app screen, an email or a landing page, and flags likely problems with the FCA's financial promotion rules. Each finding names the rule, quotes the words that triggered it, and links to the official FCA Handbook.
 
+```console
+$ echo "Borrow up to £5,000 at 9.9% APR." | fairclear check - --regime credit
+[breach] Interest rate or cost of credit shown without a representative example (CONC 3.5.3R(1)(a), CONC 3.5.5R)
+    "Borrow up to £5,000 at 9.9% APR."
+    A credit promotion that mentions an interest rate or any amount relating to the cost of credit (including fees) must include a representative example. The example is labelled with the words "representative example" and sets out its required items together, such as the rate, the representative APR, the amount of credit, the duration, the total amount payable and the repayments.
+    https://handbook.fca.org.uk/handbook/conc3/conc3s5
+Not checked yet (needs an LLM): fair-clear-not-misleading, consumer-understanding
+```
+
 > **Not legal advice.** fairclear is a first-pass check to help people who write and review financial promotions. It does not replace a compliance review, and passing its checks does not mean a promotion is compliant. It is not affiliated with or endorsed by the Financial Conduct Authority. The FCA Handbook is the definitive source for the rules.
+
+## Install
+
+```console
+uv tool install fairclear   # not published yet
+```
+
+For now, run it from a clone:
+
+```console
+uv run fairclear check promo.txt --regime investment
+```
+
+## Usage
+
+```console
+fairclear check FILE --regime credit|investment|crypto [--regime ...] [--json]
+```
+
+- Pass `-` as the file to read from stdin.
+- `--json` prints a machine-readable report.
+- Exit codes: `0` means no breach was found, `1` means at least one finding has severity `breach` (so you can fail a CI build), and `2` means fairclear couldn't run, for example because the file is missing or isn't UTF-8 text.
+
+## How rules work
+
+Rules live in [`src/fairclear/rules/`](src/fairclear/rules/) as YAML. There are two kinds:
+
+- **detector**: a deterministic check in Python, for mechanical requirements. Example: "an interest rate is shown, so is there a representative example?"
+- **judgement**: a check that needs reading in context, such as overall balance or whether the language is plain. An LLM will run these. They are listed as "not checked" until it does.
+
+Each rule cites the Handbook by reference and links to it. **The rule pack does not contain FCA Handbook text.** Summaries are written in our own words, because the FCA restricts republishing its content. `verified: true` means the reference and link were checked by hand against the live Handbook. [docs/RULE-SOURCES.md](docs/RULE-SOURCES.md) records when, and what each rule is based on.
+
+## Known limitations
+
+The automatic checks match patterns in text. They don't understand it. They will miss some problems and flag some copy that is fine, for example:
+
+- Negation and rhetoric with words in between ("not a risk-free investment", "don't be fooled by guaranteed returns")
+- Keywords used in another sense ("return policy", "profits of the company")
+- Crypto promotions that only name a coin the keyword list doesn't know (for example "Solana")
+- Rules not implemented yet, such as past performance ("our funds returned 9% last year") and unrealistic promises ("turn £100 into £10k")
+- Rare invisible or look-alike characters (soft hyphens, zero-width spaces)
+- Whether a representative example is complete and prominent, beyond its main parts being present
+- Anything that depends on layout, images or prominence
+
+The LLM judgement rules (see the roadmap) are meant to cover these. Treat every finding as something to look at, not a verdict.
 
 ## Status
 
-Work in progress. The rule checks exist as a Python library, but there is no command-line tool yet. Usage instructions will follow once there is.
-
-Rules cite the FCA Handbook by reference and link to it. They never copy Handbook text.
+Early. See [docs/ROADMAP.md](docs/ROADMAP.md).

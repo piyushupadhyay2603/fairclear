@@ -192,6 +192,17 @@ def test_f8_stdin_and_json():
     assert "fair-clear-not-misleading" in report["skipped"]
 
 
+def test_f8_readme_sample_matches_cli_output():
+    from pathlib import Path
+
+    readme = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
+    sample = readme.split("```console\n", 1)[1].split("```", 1)[0]
+    command, *expected = sample.splitlines()
+    promo = command.split('echo "', 1)[1].split('" |', 1)[0]
+    result = CliRunner().invoke(app, ["check", "-", "--regime", "credit"], input=promo)
+    assert result.output.splitlines() == expected
+
+
 # Regression tests from the second deep-review-cheap run.
 
 
