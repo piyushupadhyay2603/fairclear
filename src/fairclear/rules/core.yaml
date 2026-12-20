@@ -78,3 +78,27 @@
     limits characters). The tool checks that the prescribed opening sentence is
     present.
   verified: true
+
+- id: fair-clear-not-misleading
+  title: Overall impression is fair, clear and not misleading
+  handbook_ref: COBS 4.2.1R, CONC 3.3.1R
+  handbook_url: https://handbook.fca.org.uk/handbook/cobs4/cobs4s2
+  regimes: [credit, investment, crypto]
+  severity: warning
+  kind: judgement
+  summary: >-
+    Looks at the promotion as a whole: balance, emphasis, small print that
+    contradicts the headline, and claims the reader can't check.
+  verified: true
+
+- id: consumer-understanding
+  title: Consumers can understand the promotion
+  handbook_ref: PRIN 2A.5.3R
+  handbook_url: https://handbook.fca.org.uk/handbook/prin2a/prin2as5
+  regimes: [credit, investment, crypto]
+  severity: info
+  kind: judgement
+  summary: >-
+    Under the Consumer Duty, communications should be pitched so the intended
+    customers can understand them: plain language, no jargon, key facts early.
+  verified: true

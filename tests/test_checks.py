@@ -64,6 +64,12 @@ def test_crypto_with_risk_warning_passes():
     assert "crypto-missing-risk-warning" not in rule_ids(text, Regime.CRYPTO)
 
 
+def test_judgement_rules_are_skipped_not_run():
+    report = check("Hello", [Regime.CREDIT])
+    assert "fair-clear-not-misleading" in report.skipped
+    assert report.passed
+
+
 # Regression tests from the first deep-review-cheap run (F1-F8).
 
 
