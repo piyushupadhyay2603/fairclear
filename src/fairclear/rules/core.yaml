@@ -36,3 +36,45 @@
     APR. Check whether that exception applies (an introductory 0% period on a card
     with a higher APR does not qualify).
   verified: true
+
+- id: benefit-without-risk
+  title: Benefits shown without the risks
+  handbook_ref: COBS 4.5.2R(2)
+  handbook_url: https://handbook.fca.org.uk/handbook/cobs4/cobs4s5
+  regimes: [investment, crypto]
+  severity: breach
+  kind: detector
+  detector: benefit-without-risk
+  summary: >-
+    If a promotion mentions potential benefits such as returns or growth, it must
+    also give a fair and prominent indication of the relevant risks. COBS 4.5 covers
+    non-MiFID business; MiFID business has a parallel requirement (not yet linked).
+  verified: true
+
+- id: absolute-safety-claim
+  title: Claims that an investment is guaranteed or risk-free
+  handbook_ref: COBS 4.2.1R
+  handbook_url: https://handbook.fca.org.uk/handbook/cobs4/cobs4s2
+  regimes: [investment, crypto]
+  severity: warning
+  kind: detector
+  detector: absolute-safety-claim
+  summary: >-
+    Words like "guaranteed returns" or "risk-free" are very likely to make an
+    investment promotion misleading unless they are literally true and explained.
+  verified: true
+
+- id: crypto-missing-risk-warning
+  title: Crypto promotion without the prescribed risk warning
+  handbook_ref: COBS 4.12A.10R, COBS 4.12A.11R(1)(d)
+  handbook_url: https://handbook.fca.org.uk/handbook/cobs4/cobs4s17
+  regimes: [crypto]
+  severity: breach
+  kind: detector
+  detector: crypto-missing-risk-warning
+  summary: >-
+    Promotions of qualifying cryptoassets must carry the FCA's prescribed risk
+    warning, word for word (a shorter prescribed version is allowed where a platform
+    limits characters). The tool checks that the prescribed opening sentence is
+    present.
+  verified: true

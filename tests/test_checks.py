@@ -42,6 +42,28 @@ def test_credit_rule_ignored_for_investments():
     assert "rate-without-representative-example" not in rule_ids("9.9% APR", Regime.INVESTMENT)
 
 
+def test_benefit_without_risk():
+    assert "benefit-without-risk" in rule_ids("Earn up to 8% a year.", Regime.INVESTMENT)
+
+
+def test_benefit_with_risk_passes():
+    text = "Earn up to 8% a year. Capital at risk: you may get back less than you invest."
+    assert "benefit-without-risk" not in rule_ids(text, Regime.INVESTMENT)
+
+
+def test_absolute_safety_claim():
+    assert "absolute-safety-claim" in rule_ids("Guaranteed returns, risk-free!", Regime.INVESTMENT)
+
+
+def test_crypto_missing_risk_warning():
+    assert "crypto-missing-risk-warning" in rule_ids("Buy Bitcoin in seconds.", Regime.CRYPTO)
+
+
+def test_crypto_with_risk_warning_passes():
+    text = "Buy Bitcoin. Don't invest unless you're prepared to lose all the money you invest."
+    assert "crypto-missing-risk-warning" not in rule_ids(text, Regime.CRYPTO)
+
+
 # Regression tests from the first deep-review-cheap run (F1-F8).
 
 
@@ -71,7 +93,82 @@ def test_f6_full_representative_example_passes():
     assert "rate-without-representative-example" not in rule_ids(FULL_EXAMPLE, Regime.CREDIT)
 
 
+def test_f2_boasting_is_not_a_risk_warning():
+    ids = rule_ids("Earn 10% returns - you can't lose money.", Regime.INVESTMENT)
+    assert {"benefit-without-risk", "absolute-safety-claim"} <= ids
+
+
+def test_f2_returns_not_guaranteed_is_a_risk_warning():
+    text = "Earn up to 8% a year. Returns are not guaranteed."
+    assert "benefit-without-risk" not in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Guaranteed 8% return.", "100% safe.", "Your money is guaranteed.", "Zero hassle, no risk."],
+)
+def test_f5_absolute_claim_variants(text):
+    assert "absolute-safety-claim" in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize(
+    "text", ["This is not risk-free.", "Returns are not guaranteed.", "It is never risk-free."]
+)
+def test_f5_negated_claims_are_not_flagged(text):
+    assert "absolute-safety-claim" not in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize(
+    "warning",
+    [
+        "Don't invest unless you're prepared to lose all the money you invest.",
+        "Do not invest unless you are prepared to lose all the money you invest.",
+        "Don\u2019t invest unless you\u2019re prepared to lose all the money you invest.",
+    ],
+)
+def test_f7_prescribed_crypto_warning_accepted(warning):
+    # COBS 4.12A.11R(1)(d) and (2)(a)
+    assert "crypto-missing-risk-warning" not in rule_ids(f"Buy Bitcoin. {warning}", Regime.CRYPTO)
+
+
+@pytest.mark.parametrize(
+    "warning",
+    [
+        "Only invest if you're prepared to lose all the money you invest.",
+        "Don't invest unless you're prepared to lose all your money.",
+        "Crypto is risky, you could lose money.",
+    ],
+)
+def test_f7_reworded_crypto_warning_is_not_the_prescribed_one(warning):
+    assert "crypto-missing-risk-warning" in rule_ids(f"Buy Bitcoin. {warning}", Regime.CRYPTO)
+
+
+def test_f7_crypto_keywords():
+    assert "crypto-missing-risk-warning" in rule_ids("Buy digital assets today.", Regime.CRYPTO)
+    assert "crypto-missing-risk-warning" not in rule_ids("Collect loyalty tokens.", Regime.CRYPTO)
+
+
 # Regression tests from the second deep-review-cheap run.
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Earn up to 8% a year. The value of your investments may go down as well as up.",
+        "Earn up to 8% a year. Investments can go down as well as up.",
+        "Earn up to 8% a year. You may not get back what you invest.",
+    ],
+)
+def test_r2_f1_standard_risk_wording_counts(text):
+    assert "benefit-without-risk" not in rule_ids(text, Regime.INVESTMENT)
+
+
+def test_r2_f2_fca_crypto_warning_counts_as_risk_warning():
+    text = (
+        "Earn 5% staking rewards on Bitcoin. "
+        "Don't invest unless you're prepared to lose all the money you invest."
+    )
+    assert rule_ids(text, Regime.CRYPTO) == set()
 
 
 def test_r2_f3_apr_before_figure_counts():
@@ -82,6 +179,20 @@ def test_r2_f3_apr_before_figure_counts():
 def test_r2_f4_representative_must_label_the_example():
     text = "Borrow £5,000 over 3 years at 9.9% APR. Speak to a representative."
     assert "rate-without-representative-example" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text", ["Not only risk-free, but high-yield!", "Why not try risk-free investing?"]
+)
+def test_r2_f5_rhetorical_not_is_not_negation(text):
+    assert "absolute-safety-claim" in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize(
+    "text", ["No investment is risk-free.", "There is no such thing as risk-free investing."]
+)
+def test_r2_f6_denials_are_not_claims(text):
+    assert "absolute-safety-claim" not in rule_ids(text, Regime.INVESTMENT)
 
 
 @pytest.mark.parametrize(
@@ -120,6 +231,7 @@ def test_r2_check_accepts_a_single_regime(regimes):
     assert check("Borrow at 9.9% APR.", regimes).findings
 
 
+# Regression tests from the third deep-review-cheap run, written in fix mode:
 # reported examples, variants of the same family, inputs that must pass, and near-misses.
 
 
@@ -160,6 +272,74 @@ def test_r3_f4_near_miss_representative_not_labelling_the_apr(text):
 
 
 @pytest.mark.parametrize(
+    "text",
+    [
+        "Earn up to 8% a year. Remember: there are no guaranteed returns.",
+        "Earn up to 8% a year. There is no risk-free investment.",
+        "Earn up to 8% a year. There's no guarantee you'll get your money back.",
+    ],
+)
+def test_r3_f2_no_before_a_claim_is_a_denial_and_a_warning(text):
+    assert rule_ids(text, Regime.INVESTMENT) == set()
+
+
+@pytest.mark.parametrize("text", ["Zero fees, no risk!", "Guaranteed returns with no fees."])
+def test_r3_f2_near_miss_no_elsewhere_is_not_a_denial(text):
+    assert "absolute-safety-claim" in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize(
+    "warning",
+    [
+        "Investing involves risk.",
+        "All investing involves some risk.",
+        "Your money is at risk.",
+        "Your capital is at risk.",
+        "There is a risk of loss.",
+        "There's a risk of losing some or all of your money.",
+    ],
+)
+def test_r3_f3_common_risk_wording_counts(warning):
+    assert "benefit-without-risk" not in rule_ids(
+        f"Earn up to 8% a year. {warning}", Regime.INVESTMENT
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Earn up to 8% a year. This involves no risk.",
+        "Earn up to 8% a year. Your money is never at risk.",
+    ],
+)
+def test_r3_f3_near_miss_claims_are_not_warnings(text):
+    assert "benefit-without-risk" in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This isn\u2019t risk-free.",  # curly apostrophe
+        "These aren\u2019t risk\u2011free.",  # curly apostrophe and non-breaking hyphen
+        "It\u2019s not risk\u2013free.",  # en dash
+    ],
+)
+def test_r3_f1_lookalike_characters_are_normalised(text):
+    assert "absolute-safety-claim" not in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize("text", ["You can\u2019t lose!", "Totally risk\u2011free."])
+def test_r3_f1_lookalike_characters_still_detect_claims(text):
+    assert "absolute-safety-claim" in rule_ids(text, Regime.INVESTMENT)
+
+
+def test_r3_f1_evidence_keeps_positions_after_normalising():
+    text = "Totally risk\u2011free returns. Earn now."
+    evidence = check(text, [Regime.INVESTMENT]).findings[0].evidence
+    assert "risk-free" in evidence
+
+
+@pytest.mark.parametrize(
     "text", ["0% arrangement fee on all loans.", "0% for 12 months on purchases."]
 )
 def test_r3_f5_zero_percent_cost_of_credit_figures_are_flagged_on_purpose(text):
@@ -172,3 +352,32 @@ def test_r3_f8_rule_pack_loads_as_utf8(monkeypatch):
 
     monkeypatch.setattr(locale, "getpreferredencoding", lambda *args: "ascii")
     assert load_rules()
+
+
+# Delta review after the third run.
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Earn up to 8%. This involves little risk.",
+        "Earn up to 8%. Minimal risk of loss.",
+        "Earn up to 8%. Carries low risk.",
+        "Earn up to 8%. There is negligible risk of losing money.",
+    ],
+)
+def test_delta_minimising_risk_is_not_a_warning(text):
+    assert "benefit-without-risk" in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Investing carries risk. Earn up to 9%.",
+        "All investments carry some risk. Earn up to 9%.",
+        "Risk of loss: earn up to 9%.",
+        "Earn up to 9%. There is a risk of loss.",
+    ],
+)
+def test_delta_carries_risk_and_risk_of_loss_are_warnings(text):
+    assert "benefit-without-risk" not in rule_ids(text, Regime.INVESTMENT)

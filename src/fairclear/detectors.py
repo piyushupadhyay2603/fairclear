@@ -129,3 +129,75 @@ def zero_rate_without_representative_example(text: str) -> str | None:
     if match and not _has_representative_example(text):
         return _quote(text, match)
     return None
+
+
+_BENEFIT = (
+    r"\b(earn|returns?|grow your (money|savings|wealth)|profits?|gains?)\b"
+    r"|\bup to \d+(\.\d+)?\s*%"
+)
+# Only phrasing that warns of risk. Bare "lose money" is excluded because it also
+# appears in claims like "you can't lose money".
+_CRYPTO_RISK_WARNING = r"prepared to lose all (?:(?:of )?(?:the|your) )?money"
+# Words that play risk down. "involves little risk" is a claim, not a warning.
+_MINIMISER = r"(?:no|zero|little|low|minimal|negligible|limited|small|tiny)"
+_RISK = (
+    r"\b(?:capital|money|investments?|savings|funds)\s+(?:is\s+|are\s+)?at risk\b"
+    rf"|\b(?:involves?|carry|carries)\s+(?:(?!{_MINIMISER}\b)\w+\s+)?risks?\b"
+    rf"|(?:^|[.!?:]\s*|\b(?!{_MINIMISER}\b)\w+\s+)risks? of (?:loss|losing)\b"
+    r"|\bno guarantee(?:s|d)?\b|\bno risk[- ]free\b"
+    r"|\b(?:may|could|might|can) (?:go down|fall)\b|\bgo down as well as up\b"
+    r"|\b(?:may|could|might|can) (?:not )?get back (?:less|what you|the (?:full )?amount)"
+    r"|\b(?:may|could|might|can) lose\b|\bnot guaranteed\b"
+    rf"|{_CRYPTO_RISK_WARNING}"
+)
+
+
+@detector("benefit-without-risk")
+def benefit_without_risk(text: str) -> str | None:
+    match = _find(_BENEFIT, text)
+    if match and not _find(_RISK, text):
+        return _quote(text, match)
+    return None
+
+
+_ABSOLUTE_CLAIM = (
+    r"\bguaranteed\s+(?:\d+(?:\.\d+)?\s*%\s+)?(?:returns?|profits?|income|growth|gains?)\b"
+    r"|\b(?:money|capital|investments?|returns?|savings) (?:is|are) "
+    r"(?:100%\s+)?(?:guaranteed|safe)\b"
+    r"|\b100%\s+safe\b|\brisk[- ]free\b|\bno risk\b(?![- ]free)|\bcan'?t lose\b|\bcannot lose\b"
+)
+_NEGATION_BEFORE = (
+    r"(?<!\bwhy )\b(?:not|never|no|isn'?t|aren'?t)\s+$"
+    r"|\bno\s+\w+\s+(?:is|are)\s+$|\bnothing\s+(?:is\s+)?$|\bno such thing as\s+$"
+)
+
+
+@detector("absolute-safety-claim")
+def absolute_safety_claim(text: str) -> str | None:
+    for match in re.finditer(_ABSOLUTE_CLAIM, text, flags=re.IGNORECASE):
+        before = text[max(match.start() - 30, 0) : match.start()]
+        if not _find(_NEGATION_BEFORE, before):
+            return _quote(text, match)
+    return None
+
+
+_CRYPTO = (
+    r"\b(crypto(?:currenc(?:y|ies)|[- ]?assets?)?|bitcoin|btc|ethereum|eth|stablecoins?"
+    r"|altcoins?|nfts?|digital (?:assets?|currenc(?:y|ies))|crypto tokens?|token sale)\b"
+)
+
+
+# The opening sentence of the prescribed warning (COBS 4.12A.11R(1)(d) and (2)(a)).
+# Prescribed wording has to match, so only contraction and spacing differences pass.
+_CRYPTO_PRESCRIBED_WARNING = (
+    r"\b(?:don'?t|do not) invest unless (?:you'?re|you are) prepared to lose all the money "
+    r"you invest\b"
+)
+
+
+@detector("crypto-missing-risk-warning")
+def crypto_missing_risk_warning(text: str) -> str | None:
+    if _find(_CRYPTO_PRESCRIBED_WARNING, text):
+        return None
+    match = _find(_CRYPTO, text)
+    return _quote(text, match) if match else None
