@@ -1,0 +1,38 @@
+# fairclear core rule pack.
+#
+# Cite-only: every rule gives a Handbook reference and a link, and describes the
+# check in our own words. Never paste FCA Handbook text into this file.
+#
+# verified: true means the reference and link were checked by hand against the
+# live Handbook. See docs/RULE-SOURCES.md for when and what was checked.
+
+- id: rate-without-representative-example
+  title: Interest rate or cost of credit shown without a representative example
+  handbook_ref: CONC 3.5.3R(1)(a), CONC 3.5.5R
+  handbook_url: https://handbook.fca.org.uk/handbook/conc3/conc3s5
+  regimes: [credit]
+  severity: breach
+  kind: detector
+  detector: rate-without-representative-example
+  summary: >-
+    A credit promotion that mentions an interest rate or any amount relating to the
+    cost of credit (including fees) must include a representative example. The
+    example is labelled with the words "representative example" and sets out its
+    required items together, such as the rate, the representative APR, the amount
+    of credit, the duration, the total amount payable and the repayments.
+  verified: true
+
+- id: zero-rate-without-representative-example
+  title: 0% offer without a representative example
+  handbook_ref: CONC 3.5.3R(1)(a), CONC 3.5.3R(2A)
+  handbook_url: https://handbook.fca.org.uk/handbook/conc3/conc3s5
+  regimes: [credit]
+  severity: warning
+  kind: detector
+  detector: zero-rate-without-representative-example
+  summary: >-
+    A 0% offer counts as a rate of interest, so a representative example is usually
+    needed. The exception is when every agreement the promotion relates to is at 0%
+    APR. Check whether that exception applies (an introductory 0% period on a card
+    with a higher APR does not qualify).
+  verified: true
