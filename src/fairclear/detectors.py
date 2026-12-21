@@ -186,9 +186,19 @@ def absolute_safety_claim(text: str) -> str | None:
     return None
 
 
+# Coin names and tickers. This rule only runs on copy the user says is crypto, so
+# names like Tether and Tron are safe to include. Tickers and names that are common
+# English words (SOL, ADA, DOT, LINK, NEAR, UNI, ATOM, Ripple, Avalanche, Polygon)
+# are still left out, because a crypto promotion that mentions them in passing,
+# such as "connect the dots", would be misread.
+_CRYPTO_NAMES = (
+    "bitcoin|btc|ethereum|eth|solana|cardano|dogecoin|doge|shiba inu|xrp|litecoin|ltc"
+    "|tether|usdt|usdc|binance coin|bnb|polkadot|chainlink|avax|matic|tron|monero|xmr"
+)
 _CRYPTO = (
-    r"\b(crypto(?:currenc(?:y|ies)|[- ]?assets?)?|bitcoin|btc|ethereum|eth|stablecoins?"
-    r"|altcoins?|nfts?|digital (?:assets?|currenc(?:y|ies))|crypto tokens?|token sale)\b"
+    r"\b(crypto(?:currenc(?:y|ies)|[- ]?assets?)?|stablecoins?|altcoins?|meme ?coins?|nfts?"
+    rf"|{_CRYPTO_NAMES}"
+    r"|digital (?:assets?|currenc(?:y|ies))|crypto tokens?|token sale)\b"
 )
 
 

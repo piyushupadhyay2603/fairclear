@@ -163,6 +163,34 @@ def test_f7_reworded_crypto_warning_is_not_the_prescribed_one(warning):
     assert "crypto-missing-risk-warning" in rule_ids(f"Buy Bitcoin. {warning}", Regime.CRYPTO)
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Turn £100 into £10k with Solana.",  # reported
+        "Buy Dogecoin and Shiba Inu today.",
+        "Swap XRP for USDC in one tap.",
+        "Stack sats? Try Litecoin.",
+        "The next big memecoin is here.",
+        "Earn yield on your Tether.",
+    ],
+)
+def test_crypto_coin_names_are_recognised(text):
+    assert "crypto-missing-risk-warning" in rule_ids(text, Regime.CRYPTO)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Connect the dots and link your accounts.",
+        "Book a sol y sombra holiday with our travel card.",
+        "Our near-instant transfers ripple across the avalanche of polygon designs.",
+        "Ada from our team will call you.",
+    ],
+)
+def test_crypto_words_that_are_also_english_are_not_coins(text):
+    assert "crypto-missing-risk-warning" not in rule_ids(text, Regime.CRYPTO)
+
+
 def test_f7_crypto_keywords():
     assert "crypto-missing-risk-warning" in rule_ids("Buy digital assets today.", Regime.CRYPTO)
     assert "crypto-missing-risk-warning" not in rule_ids("Collect loyalty tokens.", Regime.CRYPTO)

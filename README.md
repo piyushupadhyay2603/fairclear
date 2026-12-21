@@ -52,7 +52,7 @@ The automatic checks match patterns in text. They don't understand it. They will
 
 - Negation and rhetoric with words in between ("not a risk-free investment", "don't be fooled by guaranteed returns")
 - Keywords used in another sense ("return policy", "profits of the company")
-- Crypto promotions that only name a coin the keyword list doesn't know (for example "Solana")
+- Crypto promotions that only name a less common coin, or use a ticker that is also an English word (SOL, ADA, DOT), which the keyword list leaves out on purpose
 - Rules not implemented yet, such as past performance ("our funds returned 9% last year") and unrealistic promises ("turn £100 into £10k")
 - Rare invisible or look-alike characters (soft hyphens, zero-width spaces)
 - Whether a representative example is complete and prominent, beyond its main parts being present
