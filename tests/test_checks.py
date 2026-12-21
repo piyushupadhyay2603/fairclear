@@ -281,6 +281,33 @@ def test_r2_f8_evidence_is_whole_words_on_one_line():
     assert all(word in text.split() for word in words)
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # reported: the quote ends a sentence, so the ellipsis is set apart
+        (
+            "Earn up to 8% a year with Bitcoin. Guaranteed returns!",
+            "Earn up to 8% a year with Bitcoin. …",
+        ),
+        # variant: the quote starts a sentence
+        (
+            "Welcome aboard. Our brand new account is here. Earn 8% now.",
+            "… Our brand new account is here. Earn 8% now.",
+        ),
+        # near-miss: cut mid-sentence on both sides keeps the ellipsis joined
+        (
+            "Join thousands of happy savers who earn up to 8% a year with our managed portfolios",
+            "…thousands of happy savers who earn up to 8% a year with our managed…",
+        ),
+    ],
+)
+def test_evidence_ellipsis_is_not_glued_to_sentence_punctuation(text, expected):
+    findings = check(text, [Regime.INVESTMENT]).findings
+    evidence = next(f.evidence for f in findings if f.rule_id == "benefit-without-risk")
+    assert evidence == expected
+    assert ".…" not in evidence and "!…" not in evidence
+
+
 @pytest.mark.parametrize("regimes", [Regime.CREDIT, "credit", ["credit"]])
 def test_r2_check_accepts_a_single_regime(regimes):
     assert check("Borrow at 9.9% APR.", regimes).findings

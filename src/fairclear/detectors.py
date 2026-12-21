@@ -53,6 +53,9 @@ def _find(pattern: str, text: str) -> re.Match[str] | None:
     return re.search(pattern, text, flags=re.IGNORECASE)
 
 
+_SENTENCE_END = ".!?"
+
+
 def _quote(text: str, match: re.Match[str], context: int = 30) -> str:
     """The matched words plus some context, cut at word boundaries, on one line."""
     start = max(match.start() - context, 0)
@@ -62,8 +65,10 @@ def _quote(text: str, match: re.Match[str], context: int = 30) -> str:
     while end < len(text) and not text[end].isspace():
         end += 1
     quote = " ".join(text[start:end].split())
-    prefix = "…" if text[:start].strip() else ""
-    suffix = "…" if text[end:].strip() else ""
+    before, after = text[:start].strip(), text[end:].strip()
+    # Keep a space between "…" and a whole sentence, so "Bitcoin." doesn't become "Bitcoin.…".
+    prefix = ("… " if before[-1] in _SENTENCE_END else "…") if before else ""
+    suffix = (" …" if quote[-1] in _SENTENCE_END else "…") if after else ""
     return f"{prefix}{quote}{suffix}"
 
 
