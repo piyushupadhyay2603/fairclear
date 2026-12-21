@@ -579,7 +579,10 @@ def test_crypto_warning_survives_line_breaks_and_invisible_characters(text):
     assert "crypto-missing-risk-warning" not in rule_ids(text, Regime.CRYPTO)
 
 
-@pytest.mark.parametrize("text", ["Shiba  Inu is up.", "Buy Shiba\nInu today.", "Bit\u200bcoin!"])
+@pytest.mark.parametrize(
+    "text",
+    ["Shiba  Inu is up.", "Buy Shiba\nInu today.", "Buy shiba\ninu today.", "Bit\u200bcoin!"],
+)
 def test_crypto_names_survive_spacing_and_invisible_characters(text):
     assert "crypto-missing-risk-warning" in rule_ids(text, Regime.CRYPTO)
 
@@ -653,3 +656,57 @@ def test_line_and_paragraph_breaks_still_separate_matches(text, regime, rule):
 def test_wrapped_sentence_still_matches_across_a_line_break():
     text = "Borrow up to £5,000 at a rate\nof 9.9% APR."
     assert "rate-without-representative-example" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We can't promise it's risk-free.",  # review 5: speech-act denial
+        "We never promise guaranteed returns.",
+        "We do not guarantee that your capital is safe.",
+    ],
+)
+def test_denied_promises_are_not_claims(text):
+    assert "absolute-safety-claim" not in rule_ids(text, Regime.INVESTMENT)
+
+
+# Review 6 fixes.
+
+
+# Delta review after review 6.
+
+
+@pytest.mark.parametrize(
+    ("text", "flagged"),
+    [
+        ("There is no such thing as a risk-free investment.", False),
+        ("This is not a guaranteed return.", False),
+        ("We don't offer advice, and our bonds are risk-free.", True),
+        ("Zero risk investing for everyone.", True),
+        ("You can not lose money with this portfolio.", True),
+        ("You'll never lose money with us.", True),
+    ],
+)
+def test_delta6_absolute_claims(text, flagged):
+    assert ("absolute-safety-claim" in rule_ids(text, Regime.INVESTMENT)) is flagged
+
+
+@pytest.mark.parametrize(
+    ("text", "regime", "rule"),
+    [
+        # wrapped phrases with a capitalised continuation still match
+        (
+            "Loans at 9.9% APR.\nRepresentative\nExample: borrow £1,000 over 12 months at 9.9% APR "
+            "(fixed). Total amount payable £1,052.",
+            Regime.CREDIT,
+            "rate-without-representative-example",
+        ),
+        (
+            "Buy Bitcoin. Don't invest unless you're prepared to lose all the money\nYou invest.",
+            Regime.CRYPTO,
+            "crypto-missing-risk-warning",
+        ),
+    ],
+)
+def test_delta6_wrapped_capitalised_continuation(text, regime, rule):
+    assert rule not in rule_ids(text, regime)

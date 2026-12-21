@@ -58,13 +58,14 @@ def normalise(text: str) -> str:
     removes invisible characters and collapses runs of spaces. Line breaks are kept,
     because headings, bullets and paragraphs are real boundaries, except where a line
     break only wraps a sentence (the line ends mid-sentence and the next line starts
-    with a letter), so a phrase wrapped across lines still matches. Evidence is quoted
+    with a letter, or the next line starts in lowercase), so a phrase wrapped across
+    lines still matches. Evidence is quoted
     from the normalised text.
     """
     text = text.translate(_LOOKALIKES).replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"[^\S\n]+", " ", text)  # runs of spaces and tabs
     text = re.sub(r" ?\n ?", "\n", text)
-    text = re.sub(r"(?<=[a-z,;'])\n(?=[A-Za-z])", " ", text)  # soft wrap inside a sentence
+    text = re.sub(r"(?<=[a-z,;'])\n(?=[A-Za-z])|\n(?=[a-z])", " ", text)  # soft wrap
     return text.strip()
 
 
@@ -244,21 +245,44 @@ _ABSOLUTE_CLAIM = (
     r"\bguaranteed\s+(?:\d+(?:\.\d+)?\s*%\s+)?(?:returns?|profits?|income|growth|gains?)\b"
     r"|\b(?:money|capital|investments?|returns?|savings) (?:is|are) "
     r"(?:100%\s+)?(?:guaranteed|safe)\b"
-    r"|\b100%\s+safe\b|\brisk[- ]free\b|\bno risk\b(?![- ]free)|\bcan'?t lose\b|\bcannot lose\b"
+    r"|\b100%\s+safe\b|\brisk[- ]free\b|\b(?:no|zero) risk\b(?![- ]free)"
+    r"|\bcan'?t lose\b|\bcan\s?not lose\b|\b(?:you'?ll|you will|you)\s+never lose\b"
 )
+# Words that start a new clause after a comma: "we don't offer advice, and our fund…".
+_NEW_CLAUSE = r",\s*(?:and\s+|so\s+|as\s+)?(?:we|you|your|our|it|its|this|these|they|their|the)\b"
 _NEGATION_BEFORE = (
-    r"(?<!\bwhy )\b(?:not|never|no|isn'?t|aren'?t)\s+$"
-    r"|\bno\s+\w+\s+(?:is|are)\s+$|\bnothing\s+(?:is\s+)?$|\bno such thing as\s+$"
+    r"(?<!\bwhy )\b(?:not|never|no|isn'?t|aren'?t)\s+(?:an?\s+)?\Z"
+    # "no deposit bonus or cashback", "no sign-up bonuses, nor free crypto"
+    r"|\bno\s+(?:[\w'-]+,?\s+){1,6}(?:or|nor)\s+(?:an?\s+)?\Z"
+    r"|\bno\s+\w+\s+(?:is|are)\s+\Z|\bnothing\s+(?:is\s+)?\Z"
+    r"|\bno such thing as\s+(?:an?\s+)?\Z"
+    # A denied offer or promise earlier in the same clause: "we don't offer sign-up
+    # bonuses, free crypto or cashback", "we can't promise it's risk-free". It ends at
+    # a full stop, semicolon, line break, dash, "but", "yet", "however" or a comma that
+    # starts a new clause, so "we don't offer advice, but our fund is risk-free" is
+    # still a claim. "Never give up" is not a denial.
+    r"|\b(?:don'?t|do not|doesn'?t|does not|can'?t|cannot|won'?t|will not|never|no longer)\s+"
+    r"(?:offer|give(?!\s+up)|provide|promise|guarantee|pay|run)\b"
+    rf"(?:(?!\bbut\b|\byet\b|\bhowever\b|\s-\s|{_NEW_CLAUSE})[^.!?;\n])*\Z"
 )
+
+
+def _first_unnegated(
+    pattern: str, text: str, start: int = 0, end: int | None = None
+) -> re.Match[str] | None:
+    """The first match not denied by the words just before it ("not", "no such thing as")."""
+    compiled = re.compile(pattern, flags=re.IGNORECASE)
+    for match in compiled.finditer(text, start, len(text) if end is None else end):
+        before = text[max(match.start() - 60, 0) : match.start()]
+        if not _find(_NEGATION_BEFORE, before):
+            return match
+    return None
 
 
 @detector("absolute-safety-claim")
 def absolute_safety_claim(text: str) -> str | None:
-    for match in re.finditer(_ABSOLUTE_CLAIM, text, flags=re.IGNORECASE):
-        before = text[max(match.start() - 30, 0) : match.start()]
-        if not _find(_NEGATION_BEFORE, before):
-            return _quote(text, match)
-    return None
+    match = _first_unnegated(_ABSOLUTE_CLAIM, text)
+    return _quote(text, match) if match else None
 
 
 # Coin names and tickers. This rule only runs on copy the user says is crypto, so

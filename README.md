@@ -50,7 +50,7 @@ Each rule cites the Handbook by reference and links to it. **The rule pack does 
 
 The automatic checks match patterns in text. They don't understand it. They will miss some problems and flag some copy that is fine, for example:
 
-- Negation and rhetoric with words in between ("not a risk-free investment", "don't be fooled by guaranteed returns")
+- Rhetoric and warnings about other people's claims ("don't fall for ads promising guaranteed approval", "don't believe anyone who says it's risk-free"). Simple denials such as "not a risk-free investment" or "we don't offer sign-up bonuses or cashback" are handled.
 - Keywords used in another sense ("return policy", "profits of the company")
 - Crypto promotions that only name a less common coin, or use a ticker that is also an English word (SOL, ADA, DOT), which the keyword list leaves out on purpose
 - Rules not implemented yet, such as unrealistic promises ("turn £100 into £10k")
