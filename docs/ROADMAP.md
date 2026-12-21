@@ -10,7 +10,7 @@
 - [ ] About 15 rules across credit, investments and crypto, each with passing and failing examples. Next candidates are listed in [RULE-SOURCES.md](RULE-SOURCES.md).
 - [ ] Check the MiFID parallel to COBS 4.5.2R(2) (COBS 4.5A)
 - [ ] A corpus of sample promotions written by us for tests, not copied from real firms
-- [ ] Decide the licence (Apache-2.0 or MIT)
+- [x] Choose a licence (MIT)
 
 ## Milestone 2: LLM judgement rules
 

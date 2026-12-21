@@ -60,6 +60,10 @@ The automatic checks match patterns in text. They don't understand it. They will
 
 The LLM judgement rules (see the roadmap) are meant to cover these. Treat every finding as something to look at, not a verdict.
 
+## Licence
+
+MIT. See [LICENSE](LICENSE). This covers fairclear's own code and text. The FCA Handbook is not included and remains the FCA's.
+
 ## Status
 
 Early. See [docs/ROADMAP.md](docs/ROADMAP.md).
