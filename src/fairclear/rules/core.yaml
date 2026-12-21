@@ -51,6 +51,24 @@
     non-MiFID business; MiFID business has a parallel requirement (not yet linked).
   verified: true
 
+# Not yet verified: built from what was visible on the COBS 4.6 page on 2026-12-20
+# (section title and rule fragments). Confirm the rule and paragraph numbers.
+- id: past-performance-without-warning
+  title: Past performance shown without a warning that it doesn't predict the future
+  handbook_ref: COBS 4.6.2R
+  handbook_url: https://handbook.fca.org.uk/handbook/cobs4/cobs4s6
+  regimes: [investment]
+  severity: breach
+  kind: detector
+  detector: past-performance-without-warning
+  summary: >-
+    A promotion that shows past performance must carry a prominent warning that
+    the figures are about the past and are not a reliable guide to future
+    results. The other conditions on past performance (the period covered, the
+    source of the figures, not making it the most prominent feature) are not
+    checked.
+  verified: false
+
 - id: absolute-safety-claim
   title: Claims that an investment is guaranteed or risk-free
   handbook_ref: COBS 4.2.1R

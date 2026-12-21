@@ -16,6 +16,12 @@ Handbook links use the current format, `https://handbook.fca.org.uk/handbook/<so
 | `fair-clear-not-misleading` | COBS 4.2.1R, CONC 3.3.1R | The same principle for investments and for credit. CONC 3.3.1R(1A)(c) also requires credit promotions to balance benefits with risks. |
 | `consumer-understanding` | PRIN 2A.5.3R | The Consumer Duty outcome on consumer understanding. |
 
+## Not yet verified
+
+| Rule | Reference | Why not verified |
+|---|---|---|
+| `past-performance-without-warning` | COBS 4.6.2R | Added on 21 December 2026, when the browser wasn't available, and the Handbook only renders with JavaScript. Built from what was visible on the COBS 4.6 page on 20 December: the section ("Past, simulated past and future performance (non-MiFID provisions)") and fragments requiring a prominent warning that the figures refer to the past, and that past performance should not be the most prominent feature. To do: confirm the rule and paragraph numbers, and find the MiFID equivalent. |
+
 ## Changes to watch
 
 - **FCA PS26/24 (November 2026)** simplified the credit promotion rules in CONC 3, in force from 23 November 2026, with one part from 23 February 2027. It **kept** the representative example requirement (CONC 3.5.3R and 3.5.5R). Its feedback says many respondents want representative examples reformed or removed, so expect future consultation.
@@ -27,4 +33,3 @@ Handbook links use the current format, `https://handbook.fca.org.uk/handbook/<so
 - **CONC 3.5.9R(3):** a representative APR must be accompanied by the word "representative" (with an exception).
 - **CONC 3.5.7R:** some promotions (incentives, favourable comparisons, credit for people with poor credit) must show the representative APR even without a rate.
 - **COBS 4.12A.7R:** crypto and other restricted mass market investment promotions must not offer incentives such as bonuses or cashback.
-- **COBS 4.6:** rules on showing past performance.

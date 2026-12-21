@@ -184,6 +184,62 @@ def benefit_without_risk(text: str) -> str | None:
     return None
 
 
+_NUMBER_PCT = r"[+]?\d+(?:\.\d+)?\s*(?:%|per\s?cent\b)"
+# Things whose past growth is investment performance (not fees, staff or customers).
+_INVESTMENT_SUBJECT = (
+    r"\b(?:funds?|portfolios?|investments?|shares?|stocks?|index|trusts?|isas?|pensions?|sipps?"
+    r"|returns?|performance|value|price|nav)\b"
+)
+_PAST_PERIOD = (
+    r"(?:last|past|previous)\s+(?:year|\d+\s+years|12 months|(?:five|ten|three) years)"
+    r"|since (?:launch|inception|(?:19|20)\d\d)|in (?:19|20)\d\d|year to date"
+)
+# Statements about how an investment actually performed in the past.
+_PAST_PERFORMANCE = (
+    # Verbs that only describe past returns: "our fund returned 9%".
+    r"\b(?:returned|returning|gained|delivered|achieved|outperformed"
+    r"|(?:has|have) (?:returned|gained|delivered))"
+    r"\s+(?:by\s+)?(?:over\s+|nearly\s+|almost\s+|more than\s+)?(?:an? average of\s+)?"
+    rf"{_NUMBER_PCT}"
+    # General verbs only when an investment is the subject: "the portfolio has grown by 42%".
+    rf"|{_INVESTMENT_SUBJECT}[^.!?\n]{{0,30}}?\b(?:grew|rose|made|was up|were up|"
+    r"(?:has|have) (?:grown|risen))\s+(?:by\s+)?(?:over\s+|nearly\s+|almost\s+)?"
+    rf"{_NUMBER_PCT}"
+    # "Up 18% in the last 12 months", "averaged 7% a year since 2015".
+    rf"|\bup\s+{_NUMBER_PCT}\s+(?:in|over|since|this|last|year to date|ytd)\b"
+    rf"|\baveraged?\s+(?:annual\s+)?(?:returns?\s+(?:of\s+)?)?{_NUMBER_PCT}\s+(?:a year\s+)?"
+    r"(?:over|since|in|for)\b"
+    # Noun first, tied to a past period: "returns of 12% last year", "growth of 9% in 2025".
+    rf"|\b(?:returns?|growth|performance|gains?)\s*(?:of|:)?\s*{_NUMBER_PCT}[^.!?\n]{{0,20}}?"
+    rf"\b(?:{_PAST_PERIOD})"
+    # A past period, then an investment and a figure: "over the past 5 years, our fund made 7%".
+    rf"|\b(?:{_PAST_PERIOD})\b[^.!?\n]{{0,40}}?{_INVESTMENT_SUBJECT}[^.!?\n]{{0,30}}?"
+    rf"{_NUMBER_PCT}"
+    # Factsheet labels: "5-year performance: +42.3%", "cumulative return 1yr 9.2%".
+    r"|\b(?:\d+[- ]?(?:year|yr|month)s?|cumulative|annuali[sz]ed|discrete(?: annual)?)\s+"
+    rf"(?:performance|returns?)\b[^.!?\n]{{0,30}}?{_NUMBER_PCT}"
+    rf"|{_NUMBER_PCT}\s+(?:annuali[sz]ed|cumulative|average annual)\s+returns?\b"
+)
+# "Past performance is not (necessarily) a (reliable) guide...", "...does not guarantee...",
+# "...should not be seen as an indicator...". The denial has to apply to the guide
+# itself: up to four words may sit between them, but no punctuation.
+_PAST_PERFORMANCE_WARNING = (
+    r"\b(?:past|previous|historic(?:al)?) (?:performance|returns|results)\s+"
+    r"(?:(?:is|are|does|do|should|can|may|will|must|would)\s+)?"
+    r"(?:not|no|never|isn'?t|aren'?t|doesn'?t|don'?t|cannot|can'?t|shouldn'?t)\s+"
+    r"(?:[\w']+\s+){0,4}?"
+    r"(?:indicat\w*|guides?|guarantee\w*|predict\w*|reliable|relied|rely|assurance)\b"
+)
+
+
+@detector("past-performance-without-warning")
+def past_performance_without_warning(text: str) -> str | None:
+    if _find(_PAST_PERFORMANCE_WARNING, text):
+        return None
+    match = _find(_PAST_PERFORMANCE, text)
+    return _quote(text, match) if match else None
+
+
 _ABSOLUTE_CLAIM = (
     r"\bguaranteed\s+(?:\d+(?:\.\d+)?\s*%\s+)?(?:returns?|profits?|income|growth|gains?)\b"
     r"|\b(?:money|capital|investments?|returns?|savings) (?:is|are) "

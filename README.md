@@ -53,7 +53,8 @@ The automatic checks match patterns in text. They don't understand it. They will
 - Negation and rhetoric with words in between ("not a risk-free investment", "don't be fooled by guaranteed returns")
 - Keywords used in another sense ("return policy", "profits of the company")
 - Crypto promotions that only name a less common coin, or use a ticker that is also an English word (SOL, ADA, DOT), which the keyword list leaves out on purpose
-- Rules not implemented yet, such as past performance ("our funds returned 9% last year") and unrealistic promises ("turn £100 into £10k")
+- Rules not implemented yet, such as unrealistic promises ("turn £100 into £10k")
+- Past performance: only the warning is checked, not the period covered, the source or prominence
 - Unusual look-alike characters beyond the common ones (curly quotes, unicode dashes, non-breaking and zero-width spaces, soft hyphens are handled)
 - Whether a representative example is complete and prominent, beyond its main parts being present
 - Anything that depends on layout, images or prominence

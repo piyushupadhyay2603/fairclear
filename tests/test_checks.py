@@ -493,6 +493,78 @@ def test_delta_carries_risk_and_risk_of_loss_are_warnings(text):
     assert "benefit-without-risk" not in rule_ids(text, Regime.INVESTMENT)
 
 
+# Past performance (COBS 4.6.2R, not yet verified against the Handbook).
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Our funds returned 9% last year. Capital at risk.",  # reported
+        "The portfolio has grown by 42% over the past five years.",
+        "Up 18% in the last 12 months! Your capital is at risk.",
+        "Over the last 3 years our fund averaged 7% a year. Capital at risk.",
+        # review 5, M3: common forms that were missed
+        "Returns of 12% last year. Capital at risk.",
+        "5-year performance: +42.3%. Capital at risk.",
+        "Returned 9 per cent last year. Capital at risk.",
+        "Cumulative return 1yr 9.2% 3yr 24.5%. Capital at risk.",
+        "Growth of 31% since launch. Capital at risk.",
+        "Over the past 5 years our fund made 7% a year. Capital at risk.",
+        # delta review: more factsheet and fund-update forms
+        "Cumulative performance to 30 Nov 2025: 1yr +9.2%, 3yr +24.5%. Capital at risk.",
+        "Annualised return since inception: 7.4%. Capital at risk.",
+        "12% annualised returns over 5 years. Capital at risk.",
+        "Our Growth Fund is up 14.2% year to date. Capital at risk.",
+        "The fund beat inflation, returning 7% in 2025. Capital at risk.",
+    ],
+)
+def test_past_performance_without_warning(text):
+    assert "past-performance-without-warning" in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize(
+    "warning",
+    [
+        "Past performance is not a reliable indicator of future results.",
+        "Past performance is no guarantee of future returns.",
+        "Past performance isn't a guide to future performance.",
+        "Past performance should not be relied upon.",
+        # review 5, M1: other common UK wordings
+        "Past performance is not necessarily a guide to future performance.",
+        "Past performance is not an indicator of future results.",
+        "Past performance is not indicative of future results.",
+        "Past performance should not be seen as a guide to future performance.",
+        "Past performance does not guarantee future returns.",
+        "Past returns are not a guide to the future.",
+        "Past performance is not a reliable\nindicator of future results.",  # wrapped
+    ],
+)
+def test_past_performance_with_warning_passes(warning):
+    text = f"Our funds returned 9% last year. Capital at risk. {warning}"
+    assert "past-performance-without-warning" not in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Earn up to 8% a year. Capital at risk.",  # a target, not a past figure
+        "Aim for growth of 6% a year. Capital at risk.",
+        "Last year we welcomed 50,000 new customers. Capital at risk.",  # no percentage
+        # review 5, M2: figures that are not investment performance
+        "Last year our fees fell by 0.2%. Capital at risk.",
+        "Our analyst team grew 30% last year. Capital at risk.",
+        "Customer numbers rose 15% in 2025. Capital at risk.",
+        # review 5, M2: mentioning past performance without showing any
+        "Don't judge a fund by past performance alone. Capital at risk.",
+        "See our past performance below. Capital at risk.",
+        # forward-looking returns with a period
+        "Target returns of 8% a year over the next 5 years. Capital at risk.",
+    ],
+)
+def test_forward_looking_or_non_return_figures_are_not_past_performance(text):
+    assert "past-performance-without-warning" not in rule_ids(text, Regime.INVESTMENT)
+
+
 @pytest.mark.parametrize(
     "text",
     [
@@ -518,6 +590,20 @@ def test_near_miss_paraphrased_crypto_warning_still_fails_after_normalising():
 
 
 @pytest.mark.parametrize(
+    "text",
+    [
+        # delta review: sentences that endorse past performance are not warnings
+        "Returned 9% last year. Past performance is not a concern: it is a reliable guide.",
+        "Our fund returned 9% last year. Past performance does not lie; it is an excellent guide.",
+        "Our fund returned 9% last year. Past performance cannot be ignored, it is the best "
+        "indicator of future results.",
+    ],
+)
+def test_endorsing_past_performance_is_not_a_warning(text):
+    assert "past-performance-without-warning" in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize(
     ("text", "regime", "rule"),
     [
         # delta review: headings, bullets and paragraphs stay separate after normalising
@@ -535,6 +621,11 @@ def test_near_miss_paraphrased_crypto_warning_still_fails_after_normalising():
             "Borrowing made simple\n\n3% cashback on groceries with your card",
             Regime.CREDIT,
             "rate-without-representative-example",
+        ),
+        (
+            "Our fund team\n\nSign-ups grew 40% last year. Capital at risk.",
+            Regime.INVESTMENT,
+            "past-performance-without-warning",
         ),
     ],
 )
