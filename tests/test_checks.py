@@ -493,7 +493,7 @@ def test_delta_carries_risk_and_risk_of_loss_are_warnings(text):
     assert "benefit-without-risk" not in rule_ids(text, Regime.INVESTMENT)
 
 
-# Past performance (COBS 4.6.2R, not yet verified against the Handbook).
+# Past performance (COBS 4.6.2R(4)).
 
 
 @pytest.mark.parametrize(
@@ -592,7 +592,16 @@ def test_near_miss_paraphrased_crypto_warning_still_fails_after_normalising():
     assert "crypto-missing-risk-warning" in rule_ids(text, Regime.CRYPTO)
 
 
-def test_unverified_rule_is_marked_in_findings_and_cli():
+def test_unverified_rule_is_marked_in_findings_and_cli(monkeypatch):
+    import fairclear.engine
+
+    rules = [
+        rule.model_copy(update={"verified": False})
+        if rule.id == "past-performance-without-warning"
+        else rule
+        for rule in load_rules()
+    ]
+    monkeypatch.setattr(fairclear.engine, "load_rules", lambda: rules)
     text = "Our funds returned 9% last year. Capital at risk."
     finding = next(
         f
@@ -601,7 +610,7 @@ def test_unverified_rule_is_marked_in_findings_and_cli():
     )
     assert finding.verified is False
     result = CliRunner().invoke(app, ["check", "-", "-r", "investment"], input=text)
-    assert "(COBS 4.6.2R, reference not yet verified)" in result.output
+    assert "(COBS 4.6.2R(4), reference not yet verified)" in result.output
 
 
 def test_verified_rule_is_not_marked():

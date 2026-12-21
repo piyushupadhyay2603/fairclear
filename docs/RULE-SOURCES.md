@@ -15,14 +15,13 @@ Handbook links use the current format, `https://handbook.fca.org.uk/handbook/<so
 | `crypto-missing-risk-warning` | COBS 4.12A.10R, 4.12A.11R(1)(d) and (2)(a) | Qualifying cryptoasset promotions must contain a prescribed risk warning, word for word. A shorter prescribed version is allowed where a platform limits characters. |
 | `guaranteed-credit` | CONC 3.3.3R(1) | A credit promotion must not state or imply that credit is available regardless of the customer's financial circumstances or status. (Read on 20 December, added 21 December.) |
 | `crypto-incentive` | COBS 4.12A.7R(1), 4.12A.8G, 4.12A.9G | No monetary or non-monetary incentives in promotions of restricted mass market investments, which include qualifying cryptoassets. 4.12A.8G lists examples (bonuses, referral bonuses, cashback, volume-linked fee discounts, free gifts, free investments). 4.12A.9G says research tools and fees lowered for all clients are not incentives. 4.12A.7R(4) allows incentives only for transferring existing holdings. (Read on 20 December, added 21 December.) |
+| `past-performance-without-warning` | COBS 4.6.2R(4) | Information showing past performance must contain a prominent warning that the figures refer to the past and that past performance is not a reliable indicator of future results. The other conditions in 4.6.2R (not the most prominent feature, five years of complete 12-month periods, reference period and source, currency, gross performance) are not checked. COBS 4.6 covers non-MiFID business. (Checked on 21 December.) |
 | `fair-clear-not-misleading` | COBS 4.2.1R, CONC 3.3.1R | The same principle for investments and for credit. CONC 3.3.1R(1A)(c) also requires credit promotions to balance benefits with risks. |
 | `consumer-understanding` | PRIN 2A.5.3R | The Consumer Duty outcome on consumer understanding. |
 
 ## Not yet verified
 
-| Rule | Reference | Why not verified |
-|---|---|---|
-| `past-performance-without-warning` | COBS 4.6.2R | Added on 21 December 2026, when the browser wasn't available, and the Handbook only renders with JavaScript. Built from what was visible on the COBS 4.6 page on 20 December: the section ("Past, simulated past and future performance (non-MiFID provisions)") and fragments requiring a prominent warning that the figures refer to the past, and that past performance should not be the most prominent feature. To do: confirm the rule and paragraph numbers, and find the MiFID equivalent. |
+None at the moment. New rules are added here until their reference has been checked.
 
 ## Changes to watch
 
