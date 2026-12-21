@@ -658,6 +658,52 @@ def test_wrapped_sentence_still_matches_across_a_line_break():
     assert "rate-without-representative-example" in rule_ids(text, Regime.CREDIT)
 
 
+# Guaranteed credit (CONC 3.3.3R(1)).
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Guaranteed approval, apply today!",
+        "Guaranteed loans up to £2,000.",
+        "Approval guaranteed for everyone.",
+        "100% acceptance rate.",
+        "Everyone accepted, apply in minutes.",
+        "All applicants approved.",
+        "Fast cash loans with no credit checks.",
+        "Bad credit? No problem!",
+        "Bad credit welcome.",
+        "Get a loan whatever your credit history.",
+        "Credit regardless of your credit score.",
+        "No refusals. Borrow up to £500.",
+        "Guaranteed\u00a0approval.",
+    ],
+)
+def test_guaranteed_credit(text):
+    assert "guaranteed-credit" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Credit is subject to status and affordability.",
+        "We consider applications from people with bad credit.",
+        "Approval is not guaranteed.",
+        "We can't offer guaranteed approval to anyone.",
+        "Checking your eligibility is a soft search and won't affect your credit score.",
+        "No hard credit check to see your rate.",
+        "Whatever your circumstances, our team is here to help.",
+        "Everyone is welcome to apply. Credit subject to status.",
+    ],
+)
+def test_responsible_credit_wording_is_not_guaranteed_credit(text):
+    assert "guaranteed-credit" not in rule_ids(text, Regime.CREDIT)
+
+
+def test_guaranteed_credit_only_runs_for_credit():
+    assert "guaranteed-credit" not in rule_ids("Guaranteed approval!", Regime.INVESTMENT)
+
+
 @pytest.mark.parametrize(
     "text",
     [
@@ -671,6 +717,45 @@ def test_denied_promises_are_not_claims(text):
 
 
 # Review 6 fixes.
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # F: soft-search and quote wording, and unrelated "guaranteed" or "credit" phrases
+        "No credit check required for a quote, a hard check happens later.",
+        "No credit check to see your rate.",
+        "Soft search: no credit check impact.",
+        "Guaranteed cash back on every purchase with our card. Credit subject to status.",
+        "No matter your credit needs, talk to us. Credit subject to status.",
+        "Whatever your credit union membership, you can apply.",
+        "Regardless of your credit limit, pay on time to avoid fees.",
+    ],
+)
+def test_review6_guaranteed_credit_false_alarms(text):
+    assert "guaranteed-credit" not in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # G: plain claims that were missed
+        "We accept everyone.",
+        "Everyone's approved!",
+        "Credit for everyone.",
+        "No one refused.",
+        "No matter your employment status, apply today.",
+        "Loans regardless of your income.",
+        "Guaranteed lending for all.",
+        "Guaranteed to get a loan in minutes.",
+        "Guaranteed cash loans.",
+        # still caught after F
+        "Instant loans, no credit checks!",
+        "Whatever your credit, we'll lend.",
+    ],
+)
+def test_review6_guaranteed_credit_now_caught(text):
+    assert "guaranteed-credit" in rule_ids(text, Regime.CREDIT)
 
 
 # Delta review after review 6.
@@ -689,6 +774,22 @@ def test_denied_promises_are_not_claims(text):
 )
 def test_delta6_absolute_claims(text, flagged):
     assert ("absolute-safety-claim" in rule_ids(text, Regime.INVESTMENT)) is flagged
+
+
+@pytest.mark.parametrize(
+    ("text", "flagged"),
+    [
+        ("No credit check - get cash before payday!", True),
+        ("No credit checks, apply to see if you're approved instantly.", True),
+        ("No credit check needed, rate from 5%.", True),
+        ("Guaranteed cash advance today.", True),
+        ("Whatever your credit situation, you're approved.", True),
+        ("This is not a guaranteed loan; every application is assessed.", False),
+        ("Whatever your income level, our budgeting tool helps you plan.", False),
+    ],
+)
+def test_delta6_guaranteed_credit(text, flagged):
+    assert ("guaranteed-credit" in rule_ids(text, Regime.CREDIT)) is flagged
 
 
 @pytest.mark.parametrize(

@@ -156,6 +156,42 @@ def zero_rate_without_representative_example(text: str) -> str | None:
     return None
 
 
+# CONC 3.3.3R(1): don't say or imply credit is available whatever the customer's
+# circumstances. "Bad credit considered" and "subject to status" are fine: they
+# don't promise acceptance.
+_CREDIT_STANDING = (
+    r"(?:credit\s+(?:history|score|rating|record|file|status|situation)"
+    r"|credit(?=\s*(?:[,.!?;:\n]|$))|(?:employment\s+|financial\s+)?status)"
+)
+_GUARANTEED_CREDIT = (
+    r"\bguaranteed\s+(?:(?:cash|car|payday|personal|instant|guarantor)\s+)?"
+    r"(?:loans?|credit|finance|approval|acceptance|lending|advances?)\b"
+    r"|\bguaranteed to (?:be (?:approved|accepted)|get (?:a )?(?:loan|credit|finance))\b"
+    r"|\b(?:approval|acceptance|loans?|credit|finance)\s+(?:is\s+)?(?:100%\s+)?guaranteed\b"
+    r"|\b100%\s+(?:approval|acceptance)\b"
+    r"|\b(?:everyone|everybody|all applicants|anyone)(?:'?s|\s+is|\s+are|\s+gets?|\s+will be)?\s+"
+    r"(?:accepted|approved)\b"
+    r"|\bwe (?:accept|approve) (?:everyone|everybody|all applicants|anyone)\b"
+    r"|\b(?:credit|loans?|finance) for (?:everyone|everybody|anyone)\b"
+    r"|\b(?:no one|nobody)\s+(?:is\s+)?(?:refused|turned down|declined)\b"
+    # Not "no credit check to see your rate" or "for a quote": that's a soft search.
+    r"|\bno credit checks?\b(?![^.!?\n]{0,30}\b(?:quote|eligibility|impact|(?:see|check) your rate"
+    r"|hard (?:credit )?check|full (?:credit )?check)\b)"
+    r"|\bbad credit\W{0,3}\s*(?:no problem|not a problem|welcome|ok(?:ay)?|accepted|guaranteed)\b"
+    # Only credit standing: "whatever your circumstances, we're here to help" is fine.
+    rf"|\b(?:regardless of|whatever|no matter)\s+(?:your\s+|what your\s+)?{_CREDIT_STANDING}"
+    r"|\b(?:regardless of|no matter)\s+(?:your\s+)?(?:income|employment)\b"
+    r"|\b(?:no|never)\s+(?:refusals|turned down|declined)\b"
+    r"|\bcan'?t be (?:turned down|refused|declined)\b"
+)
+
+
+@detector("guaranteed-credit")
+def guaranteed_credit(text: str) -> str | None:
+    match = _first_unnegated(_GUARANTEED_CREDIT, text)
+    return _quote(text, match) if match else None
+
+
 _BENEFIT = (
     r"\b(earn|returns?|grow your (money|savings|wealth)|profits?|gains?)\b"
     r"|\bup to \d+(\.\d+)?\s*%"

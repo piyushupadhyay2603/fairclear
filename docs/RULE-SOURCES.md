@@ -13,6 +13,7 @@ Handbook links use the current format, `https://handbook.fca.org.uk/handbook/<so
 | `benefit-without-risk` | COBS 4.5.2R(2) | Information must give a fair and prominent indication of relevant risks when it mentions potential benefits. This covers non-MiFID business only. The MiFID parallel (COBS 4.5A) was not checked. |
 | `absolute-safety-claim` | COBS 4.2.1R | The fair, clear and not misleading rule. COBS 4.2.4G(1) adds that a promotion putting capital at risk should make this clear. |
 | `crypto-missing-risk-warning` | COBS 4.12A.10R, 4.12A.11R(1)(d) and (2)(a) | Qualifying cryptoasset promotions must contain a prescribed risk warning, word for word. A shorter prescribed version is allowed where a platform limits characters. |
+| `guaranteed-credit` | CONC 3.3.3R(1) | A credit promotion must not state or imply that credit is available regardless of the customer's financial circumstances or status. (Read on 20 December, added 21 December.) |
 | `fair-clear-not-misleading` | COBS 4.2.1R, CONC 3.3.1R | The same principle for investments and for credit. CONC 3.3.1R(1A)(c) also requires credit promotions to balance benefits with risks. |
 | `consumer-understanding` | PRIN 2A.5.3R | The Consumer Duty outcome on consumer understanding. |
 
@@ -29,7 +30,6 @@ Handbook links use the current format, `https://handbook.fca.org.uk/handbook/<so
 
 ## Rules found while checking, not yet implemented
 
-- **CONC 3.3.3R:** don't state or imply that credit is available regardless of the customer's circumstances (e.g. "guaranteed approval").
 - **CONC 3.5.9R(3):** a representative APR must be accompanied by the word "representative" (with an exception).
 - **CONC 3.5.7R:** some promotions (incentives, favourable comparisons, credit for people with poor credit) must show the representative APR even without a rate.
 - **COBS 4.12A.7R:** crypto and other restricted mass market investment promotions must not offer incentives such as bonuses or cashback.

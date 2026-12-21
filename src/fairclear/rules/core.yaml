@@ -37,6 +37,22 @@
     with a higher APR does not qualify).
   verified: true
 
+- id: guaranteed-credit
+  title: Credit offered as if anyone will be accepted
+  handbook_ref: CONC 3.3.3R(1)
+  handbook_url: https://handbook.fca.org.uk/handbook/conc3/conc3s3
+  regimes: [credit]
+  severity: breach
+  kind: detector
+  detector: guaranteed-credit
+  summary: >-
+    A credit promotion must not say or imply that credit is available whatever the
+    customer's financial circumstances or status, for example "guaranteed
+    approval", "everyone accepted" or "no credit checks". Saying applications from
+    people with poor credit are considered, or that credit is subject to status, is
+    fine.
+  verified: true
+
 - id: benefit-without-risk
   title: Benefits shown without the risks
   handbook_ref: COBS 4.5.2R(2)
