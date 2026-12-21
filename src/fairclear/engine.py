@@ -47,6 +47,7 @@ def check(
                     handbook_ref=rule.handbook_ref,
                     handbook_url=rule.handbook_url,
                     evidence=evidence,
+                    verified=rule.verified,
                 )
             )
     return report

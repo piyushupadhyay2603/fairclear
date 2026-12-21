@@ -49,6 +49,9 @@ class Finding(BaseModel):
     handbook_ref: str
     handbook_url: HttpUrl
     evidence: str | None = None
+    verified: bool = Field(
+        description="False when the rule's Handbook reference hasn't been checked by hand yet.",
+    )
 
 
 class Report(BaseModel):

@@ -589,6 +589,23 @@ def test_near_miss_paraphrased_crypto_warning_still_fails_after_normalising():
     assert "crypto-missing-risk-warning" in rule_ids(text, Regime.CRYPTO)
 
 
+def test_unverified_rule_is_marked_in_findings_and_cli():
+    text = "Our funds returned 9% last year. Capital at risk."
+    finding = next(
+        f
+        for f in check(text, [Regime.INVESTMENT]).findings
+        if f.rule_id == "past-performance-without-warning"
+    )
+    assert finding.verified is False
+    result = CliRunner().invoke(app, ["check", "-", "-r", "investment"], input=text)
+    assert "(COBS 4.6.2R, reference not yet verified)" in result.output
+
+
+def test_verified_rule_is_not_marked():
+    result = CliRunner().invoke(app, ["check", "-", "-r", "credit"], input="Borrow at 9.9% APR.")
+    assert "not yet verified" not in result.output
+
+
 @pytest.mark.parametrize(
     "text",
     [

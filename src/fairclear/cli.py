@@ -38,7 +38,10 @@ def check(
         typer.echo(report.model_dump_json(indent=2))
     else:
         for finding in report.findings:
-            typer.echo(f"[{finding.severity}] {finding.title} ({finding.handbook_ref})")
+            ref = finding.handbook_ref
+            if not finding.verified:
+                ref += ", reference not yet verified"
+            typer.echo(f"[{finding.severity}] {finding.title} ({ref})")
             if finding.evidence:
                 typer.echo(f'    "{finding.evidence}"')
             typer.echo(f"    {finding.message}")

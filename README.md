@@ -44,7 +44,7 @@ Rules live in [`src/fairclear/rules/`](src/fairclear/rules/) as YAML. There are 
 - **detector**: a deterministic check in Python, for mechanical requirements. Example: "an interest rate is shown, so is there a representative example?"
 - **judgement**: a check that needs reading in context, such as overall balance or whether the language is plain. An LLM will run these. They are listed as "not checked" until it does.
 
-Each rule cites the Handbook by reference and links to it. **The rule pack does not contain FCA Handbook text.** Summaries are written in our own words, because the FCA restricts republishing its content. `verified: true` means the reference and link were checked by hand against the live Handbook. [docs/RULE-SOURCES.md](docs/RULE-SOURCES.md) records when, and what each rule is based on.
+Each rule cites the Handbook by reference and links to it. **The rule pack does not contain FCA Handbook text.** Summaries are written in our own words, because the FCA restricts republishing its content. `verified: true` means the reference and link were checked by hand against the live Handbook. [docs/RULE-SOURCES.md](docs/RULE-SOURCES.md) records when, and what each rule is based on. Findings from a rule that isn't verified yet say "reference not yet verified".
 
 ## Known limitations
 
