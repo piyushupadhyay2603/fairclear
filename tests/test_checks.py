@@ -491,3 +491,57 @@ def test_delta_minimising_risk_is_not_a_warning(text):
 )
 def test_delta_carries_risk_and_risk_of_loss_are_warnings(text):
     assert "benefit-without-risk" not in rule_ids(text, Regime.INVESTMENT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # review 5, M5: the prescribed warning wrapped or spaced oddly
+        "Buy Bitcoin. Don't invest unless you're prepared to lose all the money\nyou invest.",
+        "Buy Bitcoin. Don't invest unless you're prepared to lose all the money\r\nyou invest.",
+        "Buy Bitcoin.  Don't  invest unless you're prepared to lose all the money you invest.",
+        "Buy Bitcoin. Don't invest unless you're pre\u00adpared to lose all the money you invest.",
+    ],
+)
+def test_crypto_warning_survives_line_breaks_and_invisible_characters(text):
+    assert "crypto-missing-risk-warning" not in rule_ids(text, Regime.CRYPTO)
+
+
+@pytest.mark.parametrize("text", ["Shiba  Inu is up.", "Buy Shiba\nInu today.", "Bit\u200bcoin!"])
+def test_crypto_names_survive_spacing_and_invisible_characters(text):
+    assert "crypto-missing-risk-warning" in rule_ids(text, Regime.CRYPTO)
+
+
+def test_near_miss_paraphrased_crypto_warning_still_fails_after_normalising():
+    text = "Buy Bitcoin. Don't invest unless you're\nprepared to lose all your money."
+    assert "crypto-missing-risk-warning" in rule_ids(text, Regime.CRYPTO)
+
+
+@pytest.mark.parametrize(
+    ("text", "regime", "rule"),
+    [
+        # delta review: headings, bullets and paragraphs stay separate after normalising
+        (
+            "Personal loans\n\n- Cashback offer\n- Rates\n8.9% off your first month",
+            Regime.CREDIT,
+            "rate-without-representative-example",
+        ),
+        (
+            "Our loans team is in Leeds\n\n5% of profits go to charity",
+            Regime.CREDIT,
+            "rate-without-representative-example",
+        ),
+        (
+            "Borrowing made simple\n\n3% cashback on groceries with your card",
+            Regime.CREDIT,
+            "rate-without-representative-example",
+        ),
+    ],
+)
+def test_line_and_paragraph_breaks_still_separate_matches(text, regime, rule):
+    assert rule not in rule_ids(text, regime)
+
+
+def test_wrapped_sentence_still_matches_across_a_line_break():
+    text = "Borrow up to £5,000 at a rate\nof 9.9% APR."
+    assert "rate-without-representative-example" in rule_ids(text, Regime.CREDIT)

@@ -28,7 +28,7 @@ def get_detector(name: str) -> Detector:
     return lambda text: detect(normalise(text))
 
 
-# One-to-one replacements, so match positions stay the same as in the original text.
+# Look-alike characters replaced with plain ones.
 _LOOKALIKES = str.maketrans(
     {
         "\u2018": "'",  # left single quote
@@ -40,13 +40,32 @@ _LOOKALIKES = str.maketrans(
         "\u2013": "-",  # en dash
         "\u2014": "-",  # em dash
         "\u00a0": " ",  # non-breaking space
+        # Invisible characters that split words: soft hyphen, zero-width spaces and joiners.
+        "\u00ad": None,
+        "\u200b": None,
+        "\u200c": None,
+        "\u200d": None,
+        "\u2060": None,
+        "\ufeff": None,
     }
 )
 
 
 def normalise(text: str) -> str:
-    """Replace curly quotes, unicode dashes and non-breaking spaces with plain ones."""
-    return text.translate(_LOOKALIKES)
+    """Make text uniform before matching.
+
+    Replaces curly quotes, unicode dashes and non-breaking spaces with plain ones,
+    removes invisible characters and collapses runs of spaces. Line breaks are kept,
+    because headings, bullets and paragraphs are real boundaries, except where a line
+    break only wraps a sentence (the line ends mid-sentence and the next line starts
+    with a letter), so a phrase wrapped across lines still matches. Evidence is quoted
+    from the normalised text.
+    """
+    text = text.translate(_LOOKALIKES).replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"[^\S\n]+", " ", text)  # runs of spaces and tabs
+    text = re.sub(r" ?\n ?", "\n", text)
+    text = re.sub(r"(?<=[a-z,;'])\n(?=[A-Za-z])", " ", text)  # soft wrap inside a sentence
+    return text.strip()
 
 
 def _find(pattern: str, text: str) -> re.Match[str] | None:
