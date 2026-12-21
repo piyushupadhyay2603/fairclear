@@ -113,6 +113,22 @@
     present.
   verified: true
 
+- id: crypto-incentive
+  title: Crypto promotion offering an incentive to invest
+  handbook_ref: COBS 4.12A.7R(1)
+  handbook_url: https://handbook.fca.org.uk/handbook/cobs4/cobs4s17
+  regimes: [crypto]
+  severity: breach
+  kind: detector
+  detector: crypto-incentive
+  summary: >-
+    Promotions of qualifying cryptoassets must not offer retail clients any
+    incentive to invest, such as sign-up, deposit or referral bonuses, cashback,
+    gifts, free crypto, or fee discounts that depend on trading or are time-limited. Information and research tools, and lower fees offered to all
+    clients, are not incentives. An offer made only for moving existing holdings to
+    another platform is allowed.
+  verified: true
+
 - id: fair-clear-not-misleading
   title: Overall impression is fair, clear and not misleading
   handbook_ref: COBS 4.2.1R, CONC 3.3.1R

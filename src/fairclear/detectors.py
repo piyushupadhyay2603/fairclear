@@ -351,3 +351,77 @@ def crypto_missing_risk_warning(text: str) -> str | None:
         return None
     match = _find(_CRYPTO, text)
     return _quote(text, match) if match else None
+
+
+# COBS 4.12A.7R(1) and 4.12A.8G: no monetary or non-monetary incentives to invest,
+# such as sign-up, deposit or referral bonuses, cashback, gifts, free crypto, or fee
+# discounts that depend on trading or are time-limited. Information and research
+# tools, and lower fees for everyone, are not incentives (4.12A.9G). An offer only
+# for moving existing holdings between platforms is allowed (4.12A.7R(4)).
+_MONEY = r"(?:£|\$|€)\s?\d[\d,]*(?:\.\d+)?"
+_TICKER_AMOUNT = rf"\d[\d,]*(?:\.\d+)?\s*(?:{_CRYPTO_NAMES})"
+_CRYPTO_THING = rf"(?:{_CRYPTO_NAMES}|crypto|coins?|tokens?)"
+# "Free Bitcoin price alerts", "free crypto guide": information, not an incentive.
+_INFORMATION = (
+    r"(?:price|prices|alerts?|guides?|research|tools?|courses?|education|news|charts?|data"
+    r"|wallets?|swaps?|games?|newsletters?|webinars?|insights?|analysis|lessons?|tutorials?"
+    r"|apps?|demo|calculators?|tax|learning|hub|trackers?|portfolio|academy|podcasts?"
+    r"|explainers?|glossary)"
+)
+_CRYPTO_INCENTIVE = (
+    # The longer forms come first so "no sign-up bonus" is read as one denied phrase.
+    r"\b(?:sign[- ]?up|welcome|joining|new customer|deposit|first[- ]trade)\s+"
+    r"(?:bonus(?:es)?|rewards?|offers?|gifts?)\b"
+    # A bonus, but not "bonus tip", "bonus tracks" or staff bonuses.
+    r"|(?<!\bstaff )(?<!\bemployee )\bbonus(?:es)?\b"
+    r"(?!\s+(?:tips?|tracks?|structures?|features?|content|episodes?|reading|material)\b)"
+    rf"|(?:{_MONEY}|{_TICKER_AMOUNT})\s+(?:cash[- ]?back|free|reward)"
+    rf"|\bfree\s+(?:{_MONEY}\s+(?:of|in|worth of)\s+)?{_CRYPTO_THING}\b"
+    rf"(?!\s+{_INFORMATION}\b)"
+    rf"|\bfree\s+{_TICKER_AMOUNT}\b"
+    rf"|{_MONEY}\s+(?:of|in|worth of)\s+(?:free\s+)?{_CRYPTO_THING}\b"
+    r"|\bcash[- ]?backs?\b"
+    r"|\b(?:refer|invite)\s+(?:a\s+|your\s+)?friends?\b"
+    r"|\breferral\s+(?:reward|scheme|programme|program|code)s?\b"
+    r"|\bfree\s+(?:gift|iphone|ipad|laptop|phone|voucher|prize)s?\b"
+    r"|\b(?:win|receive|claim|get)\s+(?:an?\s+)?(?:gift|prize|iphone|ipad|laptop|voucher)s?\b"
+    r"|\b(?:match|double)\s+your\s+(?:first\s+)?deposit\b|\b\d+%\s+deposit\s+match\b"
+    # "Get £50 when you sign up", "earn £500 on your next 3 deposits".
+    rf"|\b(?:get|earn|receive|claim|win)\s+(?:an?\s+extra\s+)?(?:{_MONEY}|{_TICKER_AMOUNT})\b"
+    r"[^.!?\n]{0,40}?(?:\b(?:when|if|for)\s+(?:you\s+)?(?:sign|join|deposit|refer|invite|open"
+    r"|register|buy|trade)|\bon your (?:first|next))"
+    # Fee discounts that are time-limited or depend on trading (4.12A.8G(4), 4.12A.9AG):
+    # "20% off trading fees for your first 3 months", "trade over £5,000 to unlock lower
+    # fees". Lower fees for everyone, or a plain fee schedule, are not matched.
+    r"|\b(?:\d+%\s+off|discount(?:ed)? on|reduced|lower|zero|no|0%|free)\s+(?:trading\s+)?"
+    r"(?:fees?|trading|commission)\s+(?:for (?:your |the )?(?:first|next|\d)|on your first)"
+    r"|\b(?:fee-free|commission-free) trading for (?:your |the )?(?:first|next|\d)"
+    rf"|\b(?:trade|invest|deposit|buy)\s+(?:more|over\s+{_MONEY}|{_MONEY}\+?)[^.!?\n]{{0,40}}?"
+    r"\b(?:lower|reduced|discount(?:ed)?|cheaper)\s+(?:trading\s+)?fees?\b"
+    r"|\b(?:lower|reduced|cheaper)\s+(?:trading\s+)?fees?\s+"
+    r"(?:the more you trade|when you trade more)\b"
+    r"|\b(?:zero|no|lower|reduced)\s+(?:trading\s+)?fees?\s+"
+    rf"when you (?:trade|invest|deposit|buy)\s+(?:over|more than)\s+{_MONEY}"
+)
+_TRANSFER_ONLY = (
+    r"\b(?:transfer|move|switch)\s+(?:your\s+)?(?:existing\s+)?"
+    r"(?:crypto|coins|holdings|portfolio|assets)\s+(?:from|to|over)\b"
+)
+# Words that show an incentive is about more than the transfer.
+_NOT_ONLY_TRANSFER = (
+    r"\b(?:sign[- ]?up|join(?:ing)?|deposits?|next|refer|invite|buy|trade|trading)\b"
+)
+# Sentences end at . ! ? or a line break, but not at the point in "£1.50".
+_SENTENCE = r"(?:[^.!?\n]|\.(?=\d))+[.!?]*"
+
+
+@detector("crypto-incentive")
+def crypto_incentive(text: str) -> str | None:
+    for sentence in re.finditer(_SENTENCE, text):
+        words = sentence.group()
+        if _find(_TRANSFER_ONLY, words) and not _find(_NOT_ONLY_TRANSFER, words):
+            continue
+        match = _first_unnegated(_CRYPTO_INCENTIVE, text, sentence.start(), sentence.end())
+        if match:
+            return _quote(text, match)
+    return None

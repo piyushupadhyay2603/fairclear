@@ -704,6 +704,53 @@ def test_guaranteed_credit_only_runs_for_credit():
     assert "guaranteed-credit" not in rule_ids("Guaranteed approval!", Regime.INVESTMENT)
 
 
+# Crypto incentives (COBS 4.12A.7R(1)).
+
+_CRYPTO_WARNING = "Don't invest unless you're prepared to lose all the money you invest."
+
+
+@pytest.mark.parametrize(
+    "offer",
+    [
+        "Get £10 of free Bitcoin when you sign up.",
+        "Free crypto for new users!",
+        "Sign-up bonus: £20 in ETH.",
+        "Claim your welcome bonus today.",
+        "Refer a friend and you both get £50.",
+        "Use your referral code for a reward.",
+        "1% cashback in Bitcoin on every purchase.",
+        "We'll match your first deposit up to £100.",
+        "100% deposit bonus this week only.",
+        "£25 bonus when you buy £100 of crypto.",
+        "Earn free Dogecoin when you trade.",
+    ],
+)
+def test_crypto_incentive(offer):
+    text = f"Buy Bitcoin with us. {offer} {_CRYPTO_WARNING}"
+    assert "crypto-incentive" in rule_ids(text, Regime.CRYPTO)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Free research tools and price alerts for all users.",
+        "Low fees for everyone: 0.5% per trade.",
+        "Transfer your existing crypto from another platform and we'll cover the fees.",
+        "We don't offer sign-up bonuses or cashback.",
+        "The app is free to download.",
+        "Commission-free trading on our platform.",
+    ],
+)
+def test_crypto_non_incentives_are_not_flagged(text):
+    assert "crypto-incentive" not in rule_ids(
+        f"Buy Bitcoin. {text} {_CRYPTO_WARNING}", Regime.CRYPTO
+    )
+
+
+def test_crypto_incentive_only_runs_for_crypto():
+    assert "crypto-incentive" not in rule_ids("Sign-up bonus: £20!", Regime.INVESTMENT)
+
+
 @pytest.mark.parametrize(
     "text",
     [
@@ -716,7 +763,99 @@ def test_denied_promises_are_not_claims(text):
     assert "absolute-safety-claim" not in rule_ids(text, Regime.INVESTMENT)
 
 
+@pytest.mark.parametrize(
+    ("text", "regime", "rule"),
+    [
+        # near-miss: the denial is in an earlier sentence, so the claim stands
+        ("We don't offer advice. Guaranteed returns!", Regime.INVESTMENT, "absolute-safety-claim"),
+        ("We don't charge fees. Sign-up bonus: £20!", Regime.CRYPTO, "crypto-incentive"),
+        ("We never give up on you. Guaranteed approval!", Regime.CREDIT, "guaranteed-credit"),
+    ],
+)
+def test_denial_in_another_sentence_does_not_cancel_a_claim(text, regime, rule):
+    assert rule in rule_ids(text, regime)
+
+
 # Review 6 fixes.
+
+
+@pytest.mark.parametrize(
+    ("text", "regime", "rule"),
+    [
+        # A: a denial covers only its own clause
+        (
+            "We don't offer advice, but our fund is risk-free.",
+            Regime.INVESTMENT,
+            "absolute-safety-claim",
+        ),
+        (
+            "We don't offer advice - your returns are guaranteed!",
+            Regime.INVESTMENT,
+            "absolute-safety-claim",
+        ),
+        (
+            "We never give up - your money is guaranteed!",
+            Regime.INVESTMENT,
+            "absolute-safety-claim",
+        ),
+        ("We don't offer advice\n\nGuaranteed returns", Regime.INVESTMENT, "absolute-safety-claim"),
+        ("We don't give up; guaranteed approval for all.", Regime.CREDIT, "guaranteed-credit"),
+        (
+            "Buy Bitcoin. We don't offer bonuses, but get a sign-up bonus of £20.",
+            Regime.CRYPTO,
+            "crypto-incentive",
+        ),
+    ],
+)
+def test_review6_denial_does_not_reach_the_next_clause(text, regime, rule):
+    assert rule in rule_ids(text, regime)
+
+
+@pytest.mark.parametrize(
+    "offer",
+    [
+        # B: incentives listed in COBS 4.12A.8G that were missed
+        "Win a free iPhone when you buy crypto.",
+        "Join now and receive a gift card.",
+        "Earn a bonus when you invite friends.",
+        "Get 10 USDT free when you sign up.",
+        "Get 2% cash-back in Bitcoin.",
+        "Get 20% off trading fees for your first 3 months.",
+        "Zero fees when you trade over £1,000.",
+        # E: amounts with pence
+        "Get a £1.50 bonus in Bitcoin.",
+        "Get a £10.00 reward when you sign up.",
+        # D: a transfer mentioned alongside an incentive that is about more than the transfer
+        "Sign up bonus: £20, but transfer your crypto from Coinbase.",
+        "Transfer your crypto from X to us and earn £500 on your next 3 deposits.",
+    ],
+)
+def test_review6_crypto_incentives_now_caught(offer):
+    text = f"Buy Bitcoin with us. {offer} {_CRYPTO_WARNING}"
+    assert "crypto-incentive" in rule_ids(text, Regime.CRYPTO)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # C: information and tools are not incentives
+        "Free Bitcoin price alerts.",
+        "Free crypto guide for beginners.",
+        "Our free crypto research tools.",
+        "Free token swaps for all users.",
+        "Deposit limits apply.",
+        # D: an offer only for moving existing holdings is allowed
+        "Transfer your crypto to us and we'll pay your exit fees.",
+        "Move your existing coins from another exchange and get £50 in Bitcoin.",
+        # near-misses
+        "Lower fees for everyone from 1 March.",
+        "Our £1.50 fee is the same for every trade.",
+    ],
+)
+def test_review6_crypto_non_incentives(text):
+    assert "crypto-incentive" not in rule_ids(
+        f"Buy Bitcoin. {text} {_CRYPTO_WARNING}", Regime.CRYPTO
+    )
 
 
 @pytest.mark.parametrize(
@@ -759,6 +898,48 @@ def test_review6_guaranteed_credit_now_caught(text):
 
 
 # Delta review after review 6.
+
+_CW = "Don't invest unless you're prepared to lose all the money you invest."
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # a denied list covers every item
+        "We have no sign-up bonus.",
+        "There is no deposit bonus or cashback.",
+        "We don't offer bonuses, free crypto or cashback.",
+        "We don't offer: sign-up bonuses.",
+        "We don't offer, promise or give a bonus.",
+        "We never pay a bonus, cashback, or sign-up bonus.",
+        # not incentives
+        "Bonus tip: store your recovery phrase offline.",
+        "Staff bonuses are not linked to customer trading volume.",
+        "You can buy Bitcoin using Amazon gift cards.",
+        "Free crypto learning hub.",
+        "Free crypto portfolio tracker.",
+        "No fees when you deposit by bank transfer.",
+        "Zero fees when you trade Bitcoin.",
+    ],
+)
+def test_delta6_crypto_not_incentives(text):
+    assert "crypto-incentive" not in rule_ids(f"Buy Bitcoin. {text} {_CW}", Regime.CRYPTO)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Free trading for your first month.",
+        "0% fees for the first 3 months.",
+        "Trade over £5,000 a month to unlock lower fees.",
+        "Lower fees the more you trade.",
+        "Get £10\nwhen you sign up to trade crypto.",
+        # a new clause after a comma is not covered by the denial
+        "We don't offer advice, and you get a £20 bonus when you join.",
+    ],
+)
+def test_delta6_crypto_incentives_caught(text):
+    assert "crypto-incentive" in rule_ids(f"Buy Bitcoin. {text} {_CW}", Regime.CRYPTO)
 
 
 @pytest.mark.parametrize(

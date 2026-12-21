@@ -14,6 +14,7 @@ Handbook links use the current format, `https://handbook.fca.org.uk/handbook/<so
 | `absolute-safety-claim` | COBS 4.2.1R | The fair, clear and not misleading rule. COBS 4.2.4G(1) adds that a promotion putting capital at risk should make this clear. |
 | `crypto-missing-risk-warning` | COBS 4.12A.10R, 4.12A.11R(1)(d) and (2)(a) | Qualifying cryptoasset promotions must contain a prescribed risk warning, word for word. A shorter prescribed version is allowed where a platform limits characters. |
 | `guaranteed-credit` | CONC 3.3.3R(1) | A credit promotion must not state or imply that credit is available regardless of the customer's financial circumstances or status. (Read on 20 December, added 21 December.) |
+| `crypto-incentive` | COBS 4.12A.7R(1), 4.12A.8G, 4.12A.9G | No monetary or non-monetary incentives in promotions of restricted mass market investments, which include qualifying cryptoassets. 4.12A.8G lists examples (bonuses, referral bonuses, cashback, volume-linked fee discounts, free gifts, free investments). 4.12A.9G says research tools and fees lowered for all clients are not incentives. 4.12A.7R(4) allows incentives only for transferring existing holdings. (Read on 20 December, added 21 December.) |
 | `fair-clear-not-misleading` | COBS 4.2.1R, CONC 3.3.1R | The same principle for investments and for credit. CONC 3.3.1R(1A)(c) also requires credit promotions to balance benefits with risks. |
 | `consumer-understanding` | PRIN 2A.5.3R | The Consumer Duty outcome on consumer understanding. |
 
@@ -32,4 +33,3 @@ Handbook links use the current format, `https://handbook.fca.org.uk/handbook/<so
 
 - **CONC 3.5.9R(3):** a representative APR must be accompanied by the word "representative" (with an exception).
 - **CONC 3.5.7R:** some promotions (incentives, favourable comparisons, credit for people with poor credit) must show the representative APR even without a rate.
-- **COBS 4.12A.7R:** crypto and other restricted mass market investment promotions must not offer incentives such as bonuses or cashback.
