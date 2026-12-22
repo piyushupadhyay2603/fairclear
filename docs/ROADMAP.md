@@ -9,7 +9,7 @@
 - [x] Read the FCA Handbook Terms and Conditions and record what they allow (Open Government Licence; no scraping except through the API)
 - [ ] About 15 rules across credit, investments and crypto, each with passing and failing examples (12 so far). Next candidates are listed in [RULE-SOURCES.md](RULE-SOURCES.md).
 - [ ] Check the MiFID parallel to COBS 4.5.2R(2) (COBS 4.5A)
-- [ ] A corpus of sample promotions written by us for tests, not copied from real firms
+- [x] A corpus of sample promotions written by us for tests, not copied from real firms (24 to start)
 - [x] Choose a licence (MIT)
 
 ## Milestone 2: LLM judgement rules

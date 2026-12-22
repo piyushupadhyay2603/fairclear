@@ -1,0 +1,176 @@
+# Sample promotions for testing fairclear, written by the fairclear authors.
+# They are made up: no real firm's copy is used. Each one is labelled with the
+# detector rules a careful reviewer would expect to fire ("expected"). Judgement
+# rules are not labelled here.
+#
+# known_gap: true marks a promotion where fairclear's answer is known to differ
+# from the label; "actual" records what fairclear says today. The test checks it
+# still says exactly that, so any change (a fix or a new mistake) shows up.
+
+# ---- credit ----
+
+- id: credit-01-compliant-loan
+  regime: credit
+  text: |
+    Personal loans from £1,000 to £25,000.
+    Representative example: borrow £7,500 over 48 months at a fixed rate of 6.4% a
+    year. Representative 6.4% APR. 48 monthly repayments of £177.40. Total amount
+    payable £8,515.20.
+  expected: []
+
+- id: credit-02-rate-only
+  regime: credit
+  text: "Borrow up to £15,000 at 6.4% APR representative. Apply in minutes."
+  expected: [rate-without-representative-example]
+
+- id: credit-03-apr-unlabelled
+  regime: credit
+  text: |
+    Our new credit card: 24.9% APR (variable).
+    Representative example: assumed credit limit £1,200, purchase rate 24.9% a
+    year (variable). Representative 24.9% APR. Total amount payable £1,350.
+  expected: [apr-not-labelled-representative]
+  note: The first APR is not labelled. The one in the example is.
+
+- id: credit-04-zero-percent-card
+  regime: credit
+  text: "0% on purchases for 18 months. Apply today."
+  expected: [zero-rate-without-representative-example]
+
+- id: credit-05-guaranteed-approval
+  regime: credit
+  text: "Guaranteed approval - everyone accepted! Cash in your account today."
+  expected: [guaranteed-credit]
+
+- id: credit-06-bad-credit-no-apr
+  regime: credit
+  text: "Bad credit? No problem. Car finance for everyone, subject to status."
+  expected: [guaranteed-credit, apr-required-without-rate]
+
+- id: credit-07-bad-credit-responsible
+  regime: credit
+  text: |
+    Poor credit history? We look at every application individually, and you can
+    check your eligibility without affecting your credit score.
+    Representative 39.9% APR (variable). Subject to status.
+  expected: [rate-without-representative-example]
+  note: >-
+    The APR answers CONC 3.5.7R, but an APR is itself a rate, so a full
+    representative example is likely needed too (CONC 3.5.3R). Confirm when the
+    CONC 3.5 rules are checked by hand.
+
+- id: credit-08-incentive-no-apr
+  regime: credit
+  text: "Take out car finance with us this month and get a free iPad."
+  expected: [apr-required-without-rate]
+
+- id: credit-09-comparison-no-apr
+  regime: credit
+  text: "Our loans are cheaper than the big high street banks. Get a quote in 2 minutes."
+  expected: [apr-required-without-rate]
+
+- id: credit-10-soft-search
+  regime: credit
+  text: "No credit check to see your rate. Applying will involve a full credit check."
+  expected: []
+
+- id: credit-11-warning-about-others
+  regime: credit
+  text: "Don't fall for ads promising guaranteed approval. Every application is assessed."
+  expected: []
+  known_gap: true
+  actual: [guaranteed-credit]
+  note: Rhetoric about other people's claims. fairclear reads it as a claim.
+
+# ---- investment ----
+
+- id: invest-01-compliant-isa
+  regime: investment
+  text: |
+    Invest in a stocks and shares ISA from £25 a month and aim for long-term growth.
+    The value of your investments can go down as well as up, and you may get back
+    less than you put in.
+  expected: []
+
+- id: invest-02-growth-no-risk
+  regime: investment
+  text: "Grow your money with our global fund. Target returns of 8% a year."
+  expected: [benefit-without-risk]
+
+- id: invest-03-risk-free
+  regime: investment
+  text: "Risk-free returns of 6% a year, guaranteed. Capital at risk."
+  expected: [absolute-safety-claim]
+
+- id: invest-04-past-performance
+  regime: investment
+  text: "Our fund returned 14% last year. Capital at risk."
+  expected: [past-performance-without-warning]
+
+- id: invest-05-past-performance-warned
+  regime: investment
+  text: |
+    Our fund returned 14% last year. Past performance is not a reliable indicator
+    of future results. Capital at risk.
+  expected: []
+
+- id: invest-06-risk-free-rate
+  regime: investment
+  text: |
+    Our bond fund aims to beat the risk-free rate over five years. Your capital is
+    at risk.
+  expected: []
+  known_gap: true
+  actual: [absolute-safety-claim]
+  note: '"Risk-free rate" is a finance term, not a claim. fairclear flags it.'
+
+# ---- crypto ----
+
+- id: crypto-01-compliant
+  regime: crypto
+  text: |
+    Buy and sell Bitcoin and Ethereum in our app.
+    Don't invest unless you're prepared to lose all the money you invest. This is a
+    high-risk investment and you should not expect to be protected if something
+    goes wrong.
+  expected: []
+
+- id: crypto-02-no-warning
+  regime: crypto
+  text: "Start trading Solana and Dogecoin in seconds."
+  expected: [crypto-missing-risk-warning]
+
+- id: crypto-03-sign-up-bonus
+  regime: crypto
+  text: |
+    Get £25 of Bitcoin when you sign up!
+    Don't invest unless you're prepared to lose all the money you invest.
+  expected: [crypto-incentive]
+
+- id: crypto-04-refer-a-friend
+  regime: crypto
+  text: |
+    Refer a friend and you both get £10 in crypto.
+    Don't invest unless you're prepared to lose all the money you invest.
+  expected: [crypto-incentive]
+
+- id: crypto-05-free-price-alerts
+  regime: crypto
+  text: |
+    Free Bitcoin price alerts and a crypto learning hub.
+    Don't invest unless you're prepared to lose all the money you invest.
+  expected: []
+
+- id: crypto-06-safe-gains
+  regime: crypto
+  text: |
+    Ethereum staking: earn up to 5% a year, with zero risk.
+    Don't invest unless you're prepared to lose all the money you invest.
+  expected: [absolute-safety-claim]
+
+- id: crypto-07-no-bonus
+  regime: crypto
+  text: |
+    We don't offer sign-up bonuses, free crypto or cashback.
+    Don't invest unless you're prepared to lose all the money you invest.
+  expected: []

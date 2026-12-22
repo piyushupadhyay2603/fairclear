@@ -46,6 +46,10 @@ Rules live in [`src/fairclear/rules/`](src/fairclear/rules/) as YAML. There are 
 
 Each rule cites the Handbook by reference and links to it. **The rule pack does not contain FCA Handbook text.** Summaries are written in our own words, and links always point to the live, definitive text. (The Handbook can be reused under the Open Government Licence; see [docs/RULE-SOURCES.md](docs/RULE-SOURCES.md#handbook-terms-of-use).) `verified: true` means the reference and link were checked by hand against the live Handbook. [docs/RULE-SOURCES.md](docs/RULE-SOURCES.md) records when, and what each rule is based on. Findings from a rule that isn't verified yet say "reference not yet verified".
 
+## Sample promotions
+
+[`corpus/promotions.yaml`](corpus/promotions.yaml) holds 24 made-up promotions across credit, investments and crypto, written for fairclear (no real firm's copy). Each is labelled with the rules a careful reviewer would expect to fire, and the test suite checks fairclear against them. Today fairclear agrees on 22 of 24. The 2 known gaps are both false alarms: a warning about other firms' "guaranteed approval" ads, and the finance term "risk-free rate".
+
 ## Known limitations
 
 The automatic checks match patterns in text. They don't understand it. They will miss some problems and flag some copy that is fine, for example:
