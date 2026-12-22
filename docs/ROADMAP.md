@@ -50,9 +50,9 @@ Candidates for later releases. None of these are checked against the Handbook ye
 - [x] MCP server: `check_promotion` and `list_rules` tools for Claude, Cursor and others
 - [x] GitHub Action: check copy files in pull requests
 
-## Milestone 4: publish (current)
+## Milestone 4: publish (done)
 
 - [x] Docs site, and a contributing guide for adding rules
 - [x] One-click install for Claude Desktop (an `.mcpb` bundle, attached to each release)
-- [ ] Publish 1.0.0 to PyPI, with everything from milestones 1 to 3
-- [ ] Publish to the MCP Registry
+- [x] Publish 1.0.0 to PyPI, with everything from milestones 1 to 3
+- [x] Publish to the MCP Registry
