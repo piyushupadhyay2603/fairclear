@@ -20,12 +20,13 @@ Not checked yet (needs an LLM): fair-clear-not-misleading, consumer-understandin
 ## Why not just ask an LLM?
 
 <!-- --8<-- [start:why] -->
-A good LLM can review a promotion well, and often spots more than fairclear's automatic checks: tone, overall impression, things no fixed rule covers. fairclear isn't a smarter reviewer. It gives you what a chat answer can't:
+fairclear combines an LLM's judgement with fixed, tested rules, to give you what an LLM call alone can't:
 
 - **The same answer every time.** The same copy always gets the same findings, so "did this pass?" has one answer. Ask an LLM twice and the list can change.
-- **It can stop a bad promotion going live.** Exit codes and the [GitHub Action](https://piyushupadhyay2603.github.io/fairclear/github-action/) fail a build or a pull request automatically, on every change, without anyone remembering to ask.
+- **It can stop a bad promotion going live.** It fails a build or a pull request automatically, on every change, without anyone remembering to ask.
+- **Easy to add to any CI.** It's one command with standard exit codes and JSON output, so it fits GitHub Actions, GitLab CI, Jenkins or any other pipeline. On GitHub, a ready-made [Action](https://piyushupadhyay2603.github.io/fairclear/github-action/) also marks each problem on its line in the pull request.
 - **References you can trust.** Every rule cites the FCA Handbook, and each reference was checked by hand against the live text. LLMs can misremember or invent rule numbers.
-- **Tested, with known limits.** The automatic checks are tested against over 200 written cases, and the LLM judgement rules are measured against 80 labelled promotions, so you can see where fairclear is right and where it falls short.
+- **Tested, with known limits.** The automatic checks are tested against cases written to break them, and the LLM judgement rules are measured against labelled promotions, so you can see where fairclear is right and where it falls short.
 - **Private, fast and free.** The automatic checks run on your own machine in milliseconds, at no cost per check. No copy is sent anywhere unless you choose an LLM with `--llm`.
 
 The two work best together: fairclear is a dependable floor of checks that must never be missed, and an LLM adds judgement on top. fairclear supports both ways round. `--llm` adds an LLM's judgement to fairclear's checks, and the [MCP server](https://piyushupadhyay2603.github.io/fairclear/mcp/) lets an assistant such as Claude call fairclear, so its answer rests on verified rules rather than memory.
