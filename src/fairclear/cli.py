@@ -1,5 +1,6 @@
 import re
 import sys
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
@@ -7,7 +8,7 @@ import typer
 
 from fairclear.engine import check as run_check
 from fairclear.judge import CALL_FAILED, JudgeError
-from fairclear.models import Regime, RejectReason, Source
+from fairclear.models import Finding, Regime, RejectReason, Report, Severity, Source
 from fairclear.providers import PROVIDERS, ProviderError, check_hint, make_judge, redact
 
 EXIT_OK = 0
@@ -29,6 +30,67 @@ def _plain(text: str) -> str:
     return " ".join(_HIDDEN.sub("", text).split())
 
 
+class Format(StrEnum):
+    TEXT = "text"
+    JSON = "json"
+    GITHUB = "github"
+
+
+class FailOn(StrEnum):
+    BREACH = "breach"
+    WARNING = "warning"
+    INFO = "info"
+    NEVER = "never"
+
+
+# Severities that fail the run, for each --fail-on choice.
+_FAILING = {
+    FailOn.BREACH: {Severity.BREACH},
+    FailOn.WARNING: {Severity.BREACH, Severity.WARNING},
+    FailOn.INFO: set(Severity),
+    FailOn.NEVER: set(),
+}
+_ANNOTATION = {Severity.BREACH: "error", Severity.WARNING: "warning", Severity.INFO: "notice"}
+
+
+# Characters that can make a name look different in a log: tabs and text-direction marks.
+_SPOOF = re.compile(r"[\t\u200e\u200f\u202a-\u202e\u2066-\u2069]")
+
+
+def _escape(value: str, property: bool = False) -> str:
+    """Escape text for a GitHub Actions workflow command."""
+    value = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    if property:
+        value = value.replace(":", "%3A").replace(",", "%2C")
+        value = _SPOOF.sub(
+            lambda m: f"%{ord(m.group()):02X}" if ord(m.group()) < 256 else "?", value
+        )
+    return value
+
+
+def _github_annotation(finding: Finding, path: str) -> str:
+    """One finding as a GitHub Actions annotation, on the lines its words are on."""
+    if path != "./-":  # "./-" is a file named "-"; plain "-" means stdin
+        path = path.removeprefix("./")
+    properties = [] if path == "-" else [f"file={_escape(path, property=True)}"]
+    if properties and finding.line:
+        properties += [f"line={finding.line}", f"endLine={finding.end_line or finding.line}"]
+    ref = finding.handbook_ref + ("" if finding.verified else ", reference not yet verified")
+    by_llm = " [LLM]" if finding.source == Source.LLM else ""
+    properties.append(f"title={_escape(f'fairclear{by_llm}: {finding.title} ({ref})', True)}")
+    message = _plain(finding.explanation) if finding.explanation else finding.message
+    if finding.evidence:
+        message = f'"{finding.evidence}": {message}'
+    if finding.suggested_rewrite:
+        message += f' Suggested: "{_plain(finding.suggested_rewrite)}"'
+    message += f" {finding.handbook_url}"
+    return f"::{_ANNOTATION[finding.severity]} {','.join(properties)}::{_escape(message)}"
+
+
+def _failed(report: Report, fail_on: FailOn) -> bool:
+    return any(finding.severity in _FAILING[fail_on] for finding in report.findings)
+
+
 app = typer.Typer(help="Check UK financial promotions against FCA rules.", no_args_is_help=True)
 
 
@@ -43,7 +105,25 @@ def check(
     regime: Annotated[
         list[Regime], typer.Option("--regime", "-r", help="Product type. Repeat for several.")
     ],
-    json_output: Annotated[bool, typer.Option("--json", help="Print the report as JSON.")] = False,
+    json_output: Annotated[
+        bool, typer.Option("--json", help="Print the report as JSON. Same as --format json.")
+    ] = False,
+    output_format: Annotated[
+        Format,
+        typer.Option(
+            "--format",
+            help="text, json, or github: annotations on the lines of a pull request, "
+            "for GitHub Actions.",
+        ),
+    ] = Format.TEXT,
+    fail_on: Annotated[
+        FailOn,
+        typer.Option(
+            "--fail-on",
+            help="Exit with 1 when a finding is at least this severe: breach (the "
+            "default), warning, info, or never.",
+        ),
+    ] = FailOn.BREACH,
     llm: Annotated[
         str | None,
         typer.Option(
@@ -81,7 +161,16 @@ def check(
             llm_error += f" ({check_hint(llm)})"
 
     if json_output:
+        output_format = Format.JSON
+    if output_format == Format.JSON:
         typer.echo(report.model_dump_json(indent=2))
+    elif output_format == Format.GITHUB:
+        for finding in report.findings:
+            typer.echo(_github_annotation(finding, path))
+        if report.skipped:
+            # One line, escaped, so an odd file name can't start a workflow command.
+            skipped = ", ".join(report.skipped)
+            typer.echo(_escape(f"fairclear: {path}: not checked yet (needs an LLM): {skipped}"))
     else:
         for finding in report.findings:
             ref = finding.handbook_ref
@@ -115,4 +204,4 @@ def check(
             err=True,
         )
         raise typer.Exit(code=EXIT_ERROR)
-    raise typer.Exit(code=EXIT_OK if report.passed else EXIT_BREACH)
+    raise typer.Exit(code=EXIT_BREACH if _failed(report, fail_on) else EXIT_OK)

@@ -94,7 +94,20 @@ def _find(pattern: str, text: str) -> re.Match[str] | None:
 _SENTENCE_END = ".!?"
 
 
-def _quote(text: str, match: re.Match[str], context: int = 30) -> str:
+class Evidence(str):
+    """A finding's quote, with some context, that also knows the exact words matched."""
+
+    matched: str
+    start: int  # where the match starts in the normalised text
+
+    def __new__(cls, quote: str, matched: str, start: int) -> "Evidence":
+        evidence = super().__new__(cls, quote)
+        evidence.matched = matched
+        evidence.start = start
+        return evidence
+
+
+def _quote(text: str, match: re.Match[str], context: int = 30) -> Evidence:
     """The matched words plus some context, cut at word boundaries, on one line."""
     start = max(match.start() - context, 0)
     end = min(match.end() + context, len(text))
@@ -107,7 +120,7 @@ def _quote(text: str, match: re.Match[str], context: int = 30) -> str:
     # Keep a space between "…" and a whole sentence, so "Bitcoin." doesn't become "Bitcoin.…".
     prefix = ("… " if before[-1] in _SENTENCE_END else "…") if before else ""
     suffix = (" …" if quote[-1] in _SENTENCE_END else "…") if after else ""
-    return f"{prefix}{quote}{suffix}"
+    return Evidence(f"{prefix}{quote}{suffix}", " ".join(match.group().split()), match.start())
 
 
 # (?<!\d): a figure starts at its first digit. Without it, a long run of digits is

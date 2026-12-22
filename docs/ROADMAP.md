@@ -48,7 +48,7 @@ Candidates for later releases. None of these are checked against the Handbook ye
 ## Milestone 3: where people write copy (current)
 
 - [x] MCP server: `check_promotion` and `list_rules` tools for Claude, Cursor and others
-- [ ] GitHub Action: check copy files in pull requests
+- [x] GitHub Action: check copy files in pull requests
 - [ ] Next.js playground: paste copy, see findings highlighted inline
 
 ## Milestone 4: publish

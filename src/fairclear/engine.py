@@ -3,8 +3,9 @@ from importlib import resources
 import yaml
 from pydantic import TypeAdapter
 
-from fairclear.detectors import get_detector
+from fairclear.detectors import get_detector, normalise
 from fairclear.judge import Concern, Judge, Judgement, find_quote, quote_key
+from fairclear.locate import locate, occurrence
 from fairclear.models import (
     CheckKind,
     Finding,
@@ -46,6 +47,7 @@ def check(
     rules = load_rules() if rules is None else rules
     report = Report(findings=[])
     judgement_rules: list[Rule] = []
+    normalised: str | None = None
     for rule in rules:
         if not set(rule.regimes) & set(regimes):
             continue
@@ -57,6 +59,14 @@ def check(
             continue
         evidence = get_detector(rule.detector or rule.id)(text)
         if evidence is not None:
+            matched = getattr(evidence, "matched", None)
+            lines = None
+            if matched:
+                # Detectors match normalised text: find which occurrence of the words
+                # they matched, then the same occurrence in the original.
+                normalised = normalise(text) if normalised is None else normalised
+                nth = occurrence(matched, normalised, evidence.start)
+                lines = locate(matched, text, nth, whole_words=False)
             report.findings.append(
                 Finding(
                     rule_id=rule.id,
@@ -66,6 +76,9 @@ def check(
                     handbook_ref=rule.handbook_ref,
                     handbook_url=rule.handbook_url,
                     evidence=evidence,
+                    matched=matched,
+                    line=lines[0] if lines else None,
+                    end_line=lines[1] if lines else None,
                     verified=rule.verified,
                 )
             )
@@ -109,6 +122,7 @@ def _run_judge(judge: Judge, text: str, rules: list[Rule], report: Report) -> No
         if key in seen:
             continue
         seen.add(key)
+        lines = locate(evidence, text)
         report.findings.append(
             Finding(
                 rule_id=rule.id,
@@ -119,6 +133,8 @@ def _run_judge(judge: Judge, text: str, rules: list[Rule], report: Report) -> No
                 handbook_ref=rule.handbook_ref,
                 handbook_url=rule.handbook_url,
                 evidence=evidence,
+                line=lines[0] if lines else None,
+                end_line=lines[1] if lines else None,
                 verified=rule.verified,
                 source=Source.LLM,
                 explanation=concern.explanation.strip() or None,

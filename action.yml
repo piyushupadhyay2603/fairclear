@@ -1,0 +1,62 @@
+name: fairclear
+description: Check UK financial promotion copy against FCA rules, with findings on the lines of your pull request.
+author: Piyush Upadhyay
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  files:
+    description: >-
+      Files to check: glob patterns, one per line, relative to the repository root.
+      "**" matches any folders, as in content/**/*.md.
+    required: true
+  regimes:
+    description: >-
+      The product types the copy promotes: credit, investment and/or crypto,
+      separated by commas or spaces.
+    required: true
+  fail-on:
+    description: >-
+      Fail the step when a finding is at least this severe: breach, warning, info or
+      never.
+    default: breach
+  llm:
+    description: >-
+      Also run the judgement rules through an LLM, as provider:model (for example
+      openai:gpt-5.5). Pass the provider's key as an environment variable from a
+      secret, such as OPENAI_API_KEY. Each file is sent to that provider.
+    default: ""
+
+outputs:
+  files-checked:
+    description: How many files were checked.
+    value: ${{ steps.check.outputs.files-checked }}
+  findings:
+    description: How many findings there were, across all files.
+    value: ${{ steps.check.outputs.findings }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v10.4.2
+    - id: check
+      shell: bash
+      # Inputs reach the script as environment variables, never as script text.
+      env:
+        FAIRCLEAR_FILES: ${{ inputs.files }}
+        FAIRCLEAR_REGIMES: ${{ inputs.regimes }}
+        FAIRCLEAR_FAIL_ON: ${{ inputs.fail-on }}
+        FAIRCLEAR_LLM: ${{ inputs.llm }}
+      run: |
+        venv="$RUNNER_TEMP/fairclear-venv"
+        uv venv --quiet --clear --python 3.12 "$venv"
+        if [ -d "$venv/Scripts" ]; then python="$venv/Scripts/python"; else python="$venv/bin/python"; fi
+        provider="${FAIRCLEAR_LLM%%:*}"
+        case "$provider" in
+          "") extra="" ;;
+          openai|anthropic|google|groq|mistral|ollama) extra="[$provider]" ;;
+          *) echo "::error title=fairclear::unknown LLM provider in '$FAIRCLEAR_LLM'"; exit 2 ;;
+        esac
+        uv pip install --quiet --python "$python" "$GITHUB_ACTION_PATH$extra"
+        "$python" "$GITHUB_ACTION_PATH/scripts/github_action.py"

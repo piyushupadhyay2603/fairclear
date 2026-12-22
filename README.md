@@ -38,13 +38,14 @@ pip install "fairclear[openai,mcp] @ git+https://github.com/piyushupadhyay2603/f
 ## Usage
 
 ```console
-fairclear check FILE --regime credit|investment|crypto [--regime ...] [--json] [--llm PROVIDER:MODEL]
+fairclear check FILE --regime credit|investment|crypto [--regime ...] [--format text|json|github] [--fail-on breach|warning|info|never] [--llm PROVIDER:MODEL]
 ```
 
 - Pass `-` as the file to read from stdin.
-- `--json` prints a machine-readable report.
+- `--format json` (or `--json`) prints a machine-readable report; `--format github` prints GitHub Actions annotations.
+- `--fail-on` sets which findings make the exit code `1`: `breach` (the default), `warning`, `info` (any finding) or `never`.
 - `--llm` also runs the judgement rules through an LLM (see below).
-- Exit codes: `0` means no breach was found, `1` means at least one finding has severity `breach` (so you can fail a CI build), and `2` means fairclear couldn't run, for example because the file is missing or isn't UTF-8 text, or the LLM check failed.
+- Exit codes: `0` means nothing failed, `1` means at least one finding is as severe as `--fail-on` (by default, a `breach`; so you can fail a CI build), and `2` means fairclear couldn't run, for example because the file is missing or isn't UTF-8 text, or the LLM check failed.
 
 ## Use it from Claude, Cursor and other AI assistants (MCP)
 
@@ -75,6 +76,36 @@ claude mcp add fairclear -- uvx --from "fairclear[mcp]" fairclear-mcp
   }
 }
 ```
+
+## Check copy in pull requests (GitHub Action)
+
+If your website or app copy lives in a GitHub repository, fairclear can check it in every pull request. Findings appear as annotations on the lines that caused them, and a summary table lists each file:
+
+```yaml
+# .github/workflows/fairclear.yml
+name: fairclear
+on: pull_request
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: piyushupadhyay2603/fairclear@main
+        with:
+          files: |
+            content/**/*.md
+            src/copy/*.txt
+          regimes: credit
+```
+
+- `files`: glob patterns, one per line, relative to the repository root. `**` matches any folders, so `content/**/*.md` finds Markdown files at any depth; a folder name on its own matches nothing. Patterns follow Python's glob rules and are case-sensitive. Symlinked folders inside the repository are followed; anything outside it (through a symlink or `..`), link loops and `.git` are skipped, with a warning.
+- `regimes`: `credit`, `investment` and/or `crypto`.
+- `fail-on`: fail the check on a `breach` (the default), a `warning`, any finding (`info`) or `never`.
+- `llm`: also run the judgement rules, as `provider:model`. Pass the key from a repository secret, for example `env: OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}` on the same step. Each file is then sent to that provider. Use it with `on: pull_request`, not `pull_request_target`, so copy from other people's forks never runs with your key.
+
+The action checks each file's whole text, as written. Markup inside a phrase (an HTML tag or entity, Markdown emphasis, a JSON escape) can hide the phrase from the checks, so keep copy as plain as the format allows. It installs fairclear from the action's own copy, so pin a release tag or commit instead of `@main` once one exists.
+
+The CLI can do the same anywhere: `--format github` prints findings as GitHub annotations, and `--fail-on` sets which severity fails the run.
 
 ## Checking the judgement rules with an LLM
 
