@@ -9,11 +9,30 @@ authors = [
     { name = "Piyush Upadhyay" }
 ]
 requires-python = ">=3.12"
+keywords = ["fca", "financial promotions", "compliance", "regtech", "fintech", "uk"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Text Processing :: Linguistic",
+]
 dependencies = [
     "pydantic>=2.14.4",
     "pyyaml>=6.0.5",
     "typer>=0.29.5",
 ]
+
+[project.urls]
+Homepage = "https://github.com/piyushupadhyay2603/fairclear"
+Source = "https://github.com/piyushupadhyay2603/fairclear"
+Issues = "https://github.com/piyushupadhyay2603/fairclear/issues"
+Changelog = "https://github.com/piyushupadhyay2603/fairclear/commits/main"
 
 [project.scripts]
 fairclear = "fairclear.cli:app"

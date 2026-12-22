@@ -18,13 +18,13 @@ Not checked yet (needs an LLM): fair-clear-not-misleading, consumer-understandin
 ## Install
 
 ```console
-uv tool install fairclear   # not published yet
+pip install fairclear
 ```
 
-For now, run it from a clone:
+or, with [uv](https://docs.astral.sh/uv/):
 
 ```console
-uv run fairclear check promo.txt --regime investment
+uv tool install fairclear
 ```
 
 ## Usage
@@ -39,16 +39,16 @@ fairclear check FILE --regime credit|investment|crypto [--regime ...] [--json]
 
 ## How rules work
 
-Rules live in [`src/fairclear/rules/`](src/fairclear/rules/) as YAML. There are two kinds:
+Rules live in [`src/fairclear/rules/`](https://github.com/piyushupadhyay2603/fairclear/tree/main/src/fairclear/rules) as YAML. There are two kinds:
 
 - **detector**: a deterministic check in Python, for mechanical requirements. Example: "an interest rate is shown, so is there a representative example?"
 - **judgement**: a check that needs reading in context, such as overall balance or whether the language is plain. An LLM will run these. They are listed as "not checked" until it does.
 
-Each rule cites the Handbook by reference and links to it. **The rule pack does not contain FCA Handbook text.** Summaries are written in our own words, and links always point to the live, definitive text. (The Handbook can be reused under the Open Government Licence; see [docs/RULE-SOURCES.md](docs/RULE-SOURCES.md#handbook-terms-of-use).) `verified: true` means the reference and link were checked by hand against the live Handbook. [docs/RULE-SOURCES.md](docs/RULE-SOURCES.md) records when, and what each rule is based on. Findings from a rule that isn't verified yet say "reference not yet verified".
+Each rule cites the Handbook by reference and links to it. **The rule pack does not contain FCA Handbook text.** Summaries are written in our own words, and links always point to the live, definitive text. (The Handbook can be reused under the Open Government Licence; see [docs/RULE-SOURCES.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/RULE-SOURCES.md#handbook-terms-of-use).) `verified: true` means the reference and link were checked by hand against the live Handbook. [docs/RULE-SOURCES.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/RULE-SOURCES.md) records when, and what each rule is based on. Findings from a rule that isn't verified yet say "reference not yet verified".
 
 ## Sample promotions
 
-[`corpus/promotions.yaml`](corpus/promotions.yaml) holds 24 made-up promotions across credit, investments and crypto, written for fairclear (no real firm's copy). Each is labelled with the rules a careful reviewer would expect to fire, and the test suite checks fairclear against them. Today fairclear agrees on 22 of 24. The 2 known gaps are both false alarms: a warning about other firms' "guaranteed approval" ads, and the finance term "risk-free rate".
+[`corpus/promotions.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/promotions.yaml) holds 24 made-up promotions across credit, investments and crypto, written for fairclear (no real firm's copy). Each is labelled with the rules a careful reviewer would expect to fire, and the test suite checks fairclear against them. Today fairclear agrees on 22 of 24. The 2 known gaps are both false alarms: a warning about other firms' "guaranteed approval" ads, and the finance term "risk-free rate".
 
 ## Known limitations
 
@@ -67,8 +67,8 @@ The LLM judgement rules (see the roadmap) are meant to cover these. Treat every 
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). This covers fairclear's own code and text. The FCA Handbook is not included. Handbook references are © FCA.
+MIT. See [LICENSE](https://github.com/piyushupadhyay2603/fairclear/blob/main/LICENSE). This covers fairclear's own code and text. The FCA Handbook is not included. Handbook references are © FCA.
 
 ## Status
 
-Early. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Early. See [docs/ROADMAP.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/ROADMAP.md).
