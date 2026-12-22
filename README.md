@@ -195,22 +195,11 @@ Each rule cites the Handbook by reference and links to it. **The rule pack does 
 [`tests/data/stress.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/tests/data/stress.yaml) is a larger stress set: over 200 cases written to break the rules (standard wording, patterns from published FCA and ASA cases, denials, keywords used in another sense, numbers, formatting), checked in both directions for every automatic rule. The tests also run each case through rewordings that must not change the answer (capitals, curly quotes, non-breaking spaces, line endings), try odd inputs, and check that long inputs can't make the patterns hang. Known gaps are marked in the file.
 <!-- --8<-- [end:samples] -->
 
-## Known limitations
+## What fairclear covers
 
-<!-- --8<-- [start:limitations] -->
-The automatic checks match patterns in text. They don't understand it. They will miss some problems and flag some copy that is fine, for example:
-
-- Rhetoric and warnings about other people's claims ("don't fall for ads promising guaranteed approval", "don't believe anyone who says it's risk-free"). Simple denials such as "not a risk-free investment" or "we don't offer sign-up bonuses or cashback" are handled.
-- Keywords used in another sense ("return policy", "profits of the company")
-- Crypto promotions that only name a less common coin, or use a ticker that is also an English word (SOL, ADA, DOT), which the keyword list leaves out on purpose
-- Rules not implemented yet, such as unrealistic promises ("turn £100 into £10k")
-- Past performance: only the warning is checked, not the period covered, the source or prominence
-- Unusual look-alike characters beyond the common ones (curly quotes, unicode dashes, non-breaking and zero-width spaces, soft hyphens are handled)
-- Whether a representative example is complete and prominent, beyond its main parts being present
-- Anything that depends on layout, images or prominence
-
-The LLM judgement rules (`--llm`) catch some of these, but they make mistakes too. Treat every finding as something to look at, not a verdict.
-<!-- --8<-- [end:limitations] -->
+<!-- --8<-- [start:scope] -->
+The automatic checks catch common wording problems in credit, investment and crypto promotions: a rate without a representative example, missing risk warnings, "guaranteed" or "risk-free" claims, crypto incentives and more (see the [rules](https://piyushupadhyay2603.github.io/fairclear/rules/)). `--llm` adds judgement on tone, balance and overall impression. Layout, images and prominence still need a person. Treat each finding as something to look at, not a verdict. [Scope and accuracy](https://piyushupadhyay2603.github.io/fairclear/scope/) sets out exactly what each part covers.
+<!-- --8<-- [end:scope] -->
 
 ## Licence
 
