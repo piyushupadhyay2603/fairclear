@@ -222,3 +222,87 @@ def test_the_command_is_installed_with_the_package():
         check=True,
     ).stdout
     assert "fairclear.mcp_server:main" in out
+
+
+# ---- `fairclear mcp`, the command MCP registries start ----
+
+
+def test_fairclear_mcp_command_serves_over_stdio():
+    import sys
+    from pathlib import Path
+
+    # The fairclear command installed next to this Python, so PATH doesn't matter.
+    folder = Path(sys.executable).parent
+    fairclear = str(next(p for p in (folder / "fairclear", folder / "fairclear.exe") if p.exists()))
+
+    async def go():
+        async with Client(StdioServerParameters(command=fairclear, args=["mcp"])) as client:
+            return {tool.name for tool in (await client.list_tools()).tools}
+
+    assert asyncio.run(go()) == {"check_promotion", "list_rules"}
+
+
+def _without_mcp(monkeypatch):
+    import builtins
+
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name == "mcp" or name.startswith("mcp."):
+            raise ModuleNotFoundError(f"No module named {name!r}", name=name)
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+
+
+def test_without_the_mcp_extra_it_reruns_this_version_through_uvx(monkeypatch):
+    from importlib.metadata import version
+
+    from fairclear import mcp_server
+
+    calls = []
+    monkeypatch.setattr(mcp_server.shutil, "which", lambda name: f"/bin/{name}")
+    monkeypatch.setattr(mcp_server, "_run_child", lambda command: calls.append(command) or 0)
+    _without_mcp(monkeypatch)
+    with pytest.raises(SystemExit) as exit:
+        mcp_server.serve()
+    assert exit.value.code == 0
+    assert calls == [
+        ["/bin/uvx", "--from", f"fairclear[mcp]=={version('fairclear')}", "fairclear-mcp"]
+    ]
+
+
+def test_without_the_mcp_extra_or_uvx_it_explains_what_to_install(monkeypatch, capsys):
+    from fairclear import mcp_server
+
+    monkeypatch.setattr(mcp_server.shutil, "which", lambda name: None)
+    _without_mcp(monkeypatch)
+    with pytest.raises(SystemExit) as exit:
+        mcp_server.serve()
+    assert exit.value.code == 2
+    assert 'pip install "fairclear[mcp]"' in capsys.readouterr().err
+
+
+def test_relaunched_server_failure_is_explained_and_exit_code_kept(monkeypatch, capsys):
+    from fairclear import mcp_server
+
+    monkeypatch.setattr(mcp_server.shutil, "which", lambda name: f"/bin/{name}")
+    monkeypatch.setattr(mcp_server, "_run_child", lambda command: 1)
+    _without_mcp(monkeypatch)
+    with pytest.raises(SystemExit) as exit:
+        mcp_server.serve()
+    assert exit.value.code == 1
+    err = capsys.readouterr()
+    assert err.out == "" and 'pip install "fairclear[mcp]"' in err.err
+
+
+def test_run_child_reports_a_signal_as_128_plus_its_number():
+    import sys
+
+    from fairclear import mcp_server
+
+    if sys.platform == "win32":
+        pytest.skip("POSIX signals")
+    script = "import os, signal; os.kill(os.getpid(), signal.SIGTERM)"
+    assert mcp_server._run_child([sys.executable, "-c", script]) == 143
+    assert mcp_server._run_child([sys.executable, "-c", "raise SystemExit(3)"]) == 3

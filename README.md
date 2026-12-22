@@ -2,6 +2,8 @@
 
 Check UK financial promotions against FCA rules before they go live.
 
+<!-- mcp-name: io.github.piyushupadhyay2603/fairclear -->
+
 <!-- --8<-- [start:intro] -->
 fairclear reads marketing copy, such as an ad, an app screen, an email or a landing page, and flags likely problems with the FCA's financial promotion rules. Each finding names the rule, quotes the words that triggered it, and links to the official FCA Handbook.
 
@@ -35,7 +37,7 @@ The two work best together: fairclear is a dependable floor of checks that must 
 ## Install
 
 <!-- --8<-- [start:install] -->
-fairclear is an early alpha (v0.1.0). Expect the rules and output to change before 1.0 (see the [roadmap](https://piyushupadhyay2603.github.io/fairclear/ROADMAP/)).
+fairclear follows semantic versioning: the command-line options, JSON output and Python API change only in a major release. New rules come in minor releases, so copy that passes today may get a new finding later. See the [changelog](https://github.com/piyushupadhyay2603/fairclear/blob/main/CHANGELOG.md) and the [roadmap](https://piyushupadhyay2603.github.io/fairclear/ROADMAP/).
 
 ```console
 pip install fairclear
@@ -47,10 +49,10 @@ or, with [uv](https://docs.astral.sh/uv/):
 uv tool install fairclear
 ```
 
-**Not yet on PyPI:** the release there (0.1.0) has the automatic checks only. The LLM judge (`--llm`) and the MCP server come in the next release. Until then, install from GitHub, naming the extras you need:
+Optional extras add the parts you need: `mcp` for the MCP server, and one per LLM provider (`openai`, `anthropic`, `google`, `groq`, `mistral`, `ollama`). For example:
 
 ```console
-pip install "fairclear[openai,mcp] @ git+https://github.com/piyushupadhyay2603/fairclear"
+pip install "fairclear[openai,mcp]"
 ```
 <!-- --8<-- [end:install] -->
 
@@ -71,14 +73,14 @@ fairclear check FILE --regime credit|investment|crypto [--regime ...] [--format 
 ## Use it from Claude, Cursor and other AI assistants (MCP)
 
 <!-- --8<-- [start:mcp] -->
-fairclear includes an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can check copy for you: ask "is this ad OK to publish?" and it calls fairclear. Your assistant's app starts the server on your own machine; nothing is hosted, and the promotion text isn't sent anywhere by fairclear. It isn't on PyPI yet (see Install); until it is, use `"fairclear[mcp] @ git+https://github.com/piyushupadhyay2603/fairclear"` in place of `"fairclear[mcp]"` below.
+fairclear includes an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can check copy for you: ask "is this ad OK to publish?" and it calls fairclear. Your assistant's app starts the server on your own machine; nothing is hosted, and the promotion text isn't sent anywhere by fairclear.
 
 It has two tools:
 
 - `check_promotion(text, regimes)`: runs the automatic checks, with each finding's severity, the words that caused it and the Handbook reference. The judgement rules aren't run, and are listed under `not_checked` for the assistant or a human reviewer to weigh.
 - `list_rules(regime)`: lists what fairclear checks.
 
-The commands below use [uv](https://docs.astral.sh/uv/)'s `uvx`, which downloads fairclear the first time and reuses that copy; to move to a newer release, run `uv cache clean fairclear`. With pip instead, run `pip install "fairclear[mcp]"` and use `fairclear-mcp` as the command.
+The commands below use [uv](https://docs.astral.sh/uv/)'s `uvx`, which downloads fairclear the first time and reuses that copy; to move to a newer release, run `uv cache clean fairclear`. With pip instead, run `pip install "fairclear[mcp]"` and use `fairclear-mcp` (or `fairclear mcp`) as the command. fairclear is also listed in the [MCP Registry](https://registry.modelcontextprotocol.io), as `io.github.piyushupadhyay2603/fairclear`.
 
 **Claude Code:**
 
@@ -86,7 +88,7 @@ The commands below use [uv](https://docs.astral.sh/uv/)'s `uvx`, which downloads
 claude mcp add fairclear -- uvx --from "fairclear[mcp]" fairclear-mcp
 ```
 
-**Claude Desktop, one click:** download `fairclear-<version>.mcpb` from the [latest release](https://github.com/piyushupadhyay2603/fairclear/releases/latest) and open it, or drag it into Claude Desktop's Settings > Extensions. Claude Desktop installs Python and fairclear's dependencies itself, so the first start needs an internet connection. The first release with a bundle is the next one (1.0.0); until then, use the settings file below.
+**Claude Desktop, one click:** download `fairclear-<version>.mcpb` from the [latest release](https://github.com/piyushupadhyay2603/fairclear/releases/latest) and open it, or drag it into Claude Desktop's Settings > Extensions. Claude Desktop installs Python and fairclear's dependencies itself, so the first start needs an internet connection.
 
 **Claude Desktop, Cursor and others** that use an `mcpServers` settings file (for Claude Desktop, Settings > Developer > Edit Config; for Cursor, `.cursor/mcp.json`):
 
@@ -116,7 +118,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: piyushupadhyay2603/fairclear@main
+      - uses: piyushupadhyay2603/fairclear@v1.0.0
         with:
           files: |
             content/**/*.md
@@ -129,7 +131,7 @@ jobs:
 - `fail-on`: fail the check on a `breach` (the default), a `warning`, any finding (`info`) or `never`.
 - `llm`: also run the judgement rules, as `provider:model`. Pass the key from a repository secret, for example `env: OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}` on the same step. Each file is then sent to that provider. Use it with `on: pull_request`, not `pull_request_target`, so copy from other people's forks never runs with your key.
 
-The action checks each file's whole text, as written. Markup inside a phrase (an HTML tag or entity, Markdown emphasis, a JSON escape) can hide the phrase from the checks, so keep copy as plain as the format allows. It installs fairclear from the action's own copy, so pin a release tag or commit instead of `@main` once one exists.
+The action checks each file's whole text, as written. Markup inside a phrase (an HTML tag or entity, Markdown emphasis, a JSON escape) can hide the phrase from the checks, so keep copy as plain as the format allows. It installs fairclear from the action's own copy, so pin a release tag, as above, or a commit.
 
 The CLI can do the same anywhere: `--format github` prints findings as GitHub annotations, and `--fail-on` sets which severity fails the run.
 <!-- --8<-- [end:action] -->

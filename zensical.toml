@@ -30,6 +30,7 @@ nav = [
   { "Rule sources" = "RULE-SOURCES.md" },
   { "Contributing" = "contributing.md" },
   { "Roadmap" = "ROADMAP.md" },
+  { "Changelog" = "changelog.md" },
 ]
 
 [project.theme]

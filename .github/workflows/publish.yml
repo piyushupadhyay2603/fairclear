@@ -1,6 +1,8 @@
-# Publishes fairclear to PyPI when a version tag (v0.1.0, v0.2.0, ...) is pushed, and
-# creates a GitHub release for the tag with the Claude Desktop bundle (.mcpb) attached.
-# Uses PyPI Trusted Publishing: no API token or password is stored anywhere.
+# Publishes fairclear when a version tag (v1.0.0, v1.1.0, ...) is pushed:
+# 1. PyPI, with Trusted Publishing: no API token or password is stored anywhere.
+# 2. A GitHub release for the tag, with the Claude Desktop bundle (.mcpb) attached.
+# 3. The MCP Registry (server.json), after checking the released package starts as an
+#    MCP server the way registry clients run it. Signs in with GitHub OIDC: no token.
 name: Publish to PyPI
 
 on:
@@ -16,13 +18,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
-      - name: Check the tag matches the package version
+      - name: Check the tag matches the package version and server.json
         run: |
           version=$(uv version --short)
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match version $version in pyproject.toml"
             exit 1
           fi
+          jq -e --arg v "$version" '.version == $v and all(.packages[]; .version == $v)' server.json
       - run: uv sync --locked
       - run: uv run pytest -q
       - run: uv run ruff check .
@@ -76,3 +79,37 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" bundle/*.mcpb --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
           fi
+
+  registry:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # signs in to the MCP Registry as this repository
+    env:
+      MCP_PUBLISHER_VERSION: "1.8.41"
+      MCP_PUBLISHER_SHA256: 19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      # Starts the version just published to PyPI exactly as registry clients do
+      # (`uvx fairclear mcp`), retrying while PyPI makes the release available. Only the
+      # MCP SDK is installed for the check, not fairclear's development tools.
+      - name: Check the released package starts as an MCP server
+        run: |
+          version=$(uv version --short)
+          for attempt in 1 2 3 4 5 6; do
+            if uv run --no-project --with "mcp>=2.4,<3" python scripts/smoke_mcp.py \
+                uvx --refresh "fairclear@$version" mcp; then exit 0; fi
+            sleep 30
+          done
+          exit 1
+      - name: Install mcp-publisher
+        run: |
+          file=mcp-publisher_linux_amd64.tar.gz
+          curl -sSfL -o "$file" "https://github.com/modelcontextprotocol/registry/releases/download/v$MCP_PUBLISHER_VERSION/$file"
+          echo "$MCP_PUBLISHER_SHA256  $file" | sha256sum --check
+          tar xzf "$file" mcp-publisher
+      - run: ./mcp-publisher validate
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
