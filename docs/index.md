@@ -4,6 +4,10 @@ Check UK financial promotions against FCA rules before they go live.
 
 --8<-- "README.md:intro"
 
+## Why not just ask an LLM?
+
+--8<-- "README.md:why"
+
 ## Where to start
 
 - [Install](install.md) fairclear, then check copy from the [command line](cli.md).
