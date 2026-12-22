@@ -41,6 +41,30 @@ fairclear = "fairclear.cli:app"
 llm = [
     "langchain-core>=1.9,<2",
 ]
+openai = [
+    "langchain-core>=1.9,<2",
+    "langchain-openai>=1.8,<2",
+]
+anthropic = [
+    "langchain-anthropic>=1.9,<2",
+    "langchain-core>=1.9,<2",
+]
+google = [
+    "langchain-core>=1.9,<2",
+    "langchain-google-genai>=4.6,<5",
+]
+ollama = [
+    "langchain-core>=1.9,<2",
+    "langchain-ollama>=1.2,<2",
+]
+groq = [
+    "langchain-core>=1.9,<2",
+    "langchain-groq>=1.2,<2",
+]
+mistral = [
+    "langchain-core>=1.9,<2",
+    "langchain-mistralai>=1.2,<2",
+]
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
@@ -48,7 +72,9 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "langchain-anthropic>=1.9,<2",
     "langchain-core>=1.9,<2",
+    "langchain-openai>=1.8,<2",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
