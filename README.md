@@ -17,6 +17,8 @@ Not checked yet (needs an LLM): fair-clear-not-misleading, consumer-understandin
 
 ## Install
 
+fairclear is an early alpha (v0.1.0). Expect the rules and output to change before 1.0 (see the [roadmap](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/ROADMAP.md)).
+
 ```console
 pip install fairclear
 ```

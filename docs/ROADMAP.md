@@ -1,6 +1,6 @@
 # Roadmap
 
-## Milestone 1: useful CLI (current)
+## Milestone 1: useful CLI (done)
 
 - [x] Rule-pack format: cite-only, validated with Pydantic
 - [x] Detector engine and CLI with exit codes and JSON output
@@ -11,7 +11,7 @@
 - [x] Check the MiFID parallel to COBS 4.5.2R(2) (COBS 4.5A)
 - [x] A corpus of sample promotions written by us for tests, not copied from real firms (27)
 - [x] Choose a licence (MIT)
-- [ ] Publish v0.1.0 to PyPI (package built in `dist/`)
+- [x] Publish v0.1.0 to PyPI as an early alpha
 
 ## Rule coverage
 
@@ -34,7 +34,7 @@ Candidates for later releases. None of these are checked against the Handbook ye
 - Investments: risk warning for funds investing in inherently illiquid assets
 - New regimes: mortgages (MCOB 3A), banking and savings (BCOBS), insurance (ICOBS)
 
-## Milestone 2: LLM judgement rules
+## Milestone 2: LLM judgement rules (current)
 
 - [ ] Run `judgement` rules through an LLM with structured output (Pydantic)
 - [ ] Each finding cites a rule and quotes the exact span. Suggested rewrites are optional.
@@ -49,5 +49,6 @@ Candidates for later releases. None of these are checked against the Handbook ye
 
 ## Milestone 4: publish
 
+- [ ] Publish 1.0.0 to PyPI, once milestones 1 to 3 are done
 - [ ] Publish to the MCP Registry
 - [ ] Docs site, and a contributing guide for adding rules
