@@ -37,12 +37,18 @@ Changelog = "https://github.com/piyushupadhyay2603/fairclear/commits/main"
 [project.scripts]
 fairclear = "fairclear.cli:app"
 
+[project.optional-dependencies]
+llm = [
+    "langchain-core>=1.9,<2",
+]
+
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "langchain-core>=1.9,<2",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
