@@ -20,12 +20,13 @@ Not checked yet (needs an LLM): fair-clear-not-misleading, consumer-understandin
 ## Why not just ask an LLM?
 
 <!-- --8<-- [start:why] -->
-A good LLM can review a promotion well, and often spots more than fairclear's automatic checks: tone, overall impression, things no fixed rule covers. fairclear isn't a smarter reviewer. It gives you what a chat answer can't:
+fairclear combines an LLM's judgement with fixed, tested rules, to give you what an LLM call alone can't:
 
 - **The same answer every time.** The same copy always gets the same findings, so "did this pass?" has one answer. Ask an LLM twice and the list can change.
-- **It can stop a bad promotion going live.** Exit codes and the [GitHub Action](https://piyushupadhyay2603.github.io/fairclear/github-action/) fail a build or a pull request automatically, on every change, without anyone remembering to ask.
+- **It can stop a bad promotion going live.** It fails a build or a pull request automatically, on every change, without anyone remembering to ask.
+- **Easy to add to any CI.** It's one command with standard exit codes and JSON output, so it fits GitHub Actions, GitLab CI, Jenkins or any other pipeline. On GitHub, a ready-made [Action](https://piyushupadhyay2603.github.io/fairclear/github-action/) also marks each problem on its line in the pull request.
 - **References you can trust.** Every rule cites the FCA Handbook, and each reference was checked by hand against the live text. LLMs can misremember or invent rule numbers.
-- **Tested, with known limits.** The automatic checks are tested against over 200 written cases, and the LLM judgement rules are measured against 80 labelled promotions, so you can see where fairclear is right and where it falls short.
+- **Tested, with known limits.** The automatic checks are tested against cases written to break them, and the LLM judgement rules are measured against labelled promotions, so you can see where fairclear is right and where it falls short.
 - **Private, fast and free.** The automatic checks run on your own machine in milliseconds, at no cost per check. No copy is sent anywhere unless you choose an LLM with `--llm`.
 
 The two work best together: fairclear is a dependable floor of checks that must never be missed, and an LLM adds judgement on top. fairclear supports both ways round. `--llm` adds an LLM's judgement to fairclear's checks, and the [MCP server](https://piyushupadhyay2603.github.io/fairclear/mcp/) lets an assistant such as Claude call fairclear, so its answer rests on verified rules rather than memory.
@@ -194,22 +195,11 @@ Each rule cites the Handbook by reference and links to it. **The rule pack does 
 [`tests/data/stress.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/tests/data/stress.yaml) is a larger stress set: over 200 cases written to break the rules (standard wording, patterns from published FCA and ASA cases, denials, keywords used in another sense, numbers, formatting), checked in both directions for every automatic rule. The tests also run each case through rewordings that must not change the answer (capitals, curly quotes, non-breaking spaces, line endings), try odd inputs, and check that long inputs can't make the patterns hang. Known gaps are marked in the file.
 <!-- --8<-- [end:samples] -->
 
-## Known limitations
+## What fairclear covers
 
-<!-- --8<-- [start:limitations] -->
-The automatic checks match patterns in text. They don't understand it. They will miss some problems and flag some copy that is fine, for example:
-
-- Rhetoric and warnings about other people's claims ("don't fall for ads promising guaranteed approval", "don't believe anyone who says it's risk-free"). Simple denials such as "not a risk-free investment" or "we don't offer sign-up bonuses or cashback" are handled.
-- Keywords used in another sense ("return policy", "profits of the company")
-- Crypto promotions that only name a less common coin, or use a ticker that is also an English word (SOL, ADA, DOT), which the keyword list leaves out on purpose
-- Rules not implemented yet, such as unrealistic promises ("turn £100 into £10k")
-- Past performance: only the warning is checked, not the period covered, the source or prominence
-- Unusual look-alike characters beyond the common ones (curly quotes, unicode dashes, non-breaking and zero-width spaces, soft hyphens are handled)
-- Whether a representative example is complete and prominent, beyond its main parts being present
-- Anything that depends on layout, images or prominence
-
-The LLM judgement rules (`--llm`) catch some of these, but they make mistakes too. Treat every finding as something to look at, not a verdict.
-<!-- --8<-- [end:limitations] -->
+<!-- --8<-- [start:scope] -->
+The automatic checks catch common wording problems in credit, investment and crypto promotions: a rate without a representative example, missing risk warnings, "guaranteed" or "risk-free" claims, crypto incentives and more (see the [rules](https://piyushupadhyay2603.github.io/fairclear/rules/)). `--llm` adds judgement on tone, balance and overall impression. Layout, images and prominence still need a person. Treat each finding as something to look at, not a verdict. [Scope and accuracy](https://piyushupadhyay2603.github.io/fairclear/scope/) sets out exactly what each part covers.
+<!-- --8<-- [end:scope] -->
 
 ## Licence
 
