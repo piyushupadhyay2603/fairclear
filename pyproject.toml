@@ -1,6 +1,6 @@
 [project]
 name = "fairclear"
-version = "0.1.0"
+version = "1.0.0"
 description = "Check UK financial promotions against FCA rules before they go live."
 readme = "README.md"
 license = "MIT"
@@ -11,7 +11,7 @@ authors = [
 requires-python = ">=3.12"
 keywords = ["fca", "financial promotions", "compliance", "regtech", "fintech", "uk"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Intended Audience :: Financial and Insurance Industry",
@@ -33,7 +33,7 @@ Homepage = "https://github.com/piyushupadhyay2603/fairclear"
 Documentation = "https://piyushupadhyay2603.github.io/fairclear/"
 Source = "https://github.com/piyushupadhyay2603/fairclear"
 Issues = "https://github.com/piyushupadhyay2603/fairclear/issues"
-Changelog = "https://github.com/piyushupadhyay2603/fairclear/commits/main"
+Changelog = "https://github.com/piyushupadhyay2603/fairclear/blob/main/CHANGELOG.md"
 
 [project.scripts]
 fairclear = "fairclear.cli:app"

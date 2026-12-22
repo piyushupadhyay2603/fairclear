@@ -205,3 +205,11 @@ def check(
         )
         raise typer.Exit(code=EXIT_ERROR)
     raise typer.Exit(code=EXIT_BREACH if _failed(report, fail_on) else EXIT_OK)
+
+
+@app.command()
+def mcp() -> None:
+    """Run fairclear's MCP server over stdin and stdout, for AI assistants such as Claude."""
+    from fairclear.mcp_server import serve
+
+    serve()

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.piyushupadhyay2603/fairclear",
+  "title": "fairclear",
+  "description": "Check UK financial promotions against FCA rules before they go live.",
+  "websiteUrl": "https://piyushupadhyay2603.github.io/fairclear/",
+  "repository": {
+    "url": "https://github.com/piyushupadhyay2603/fairclear",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "fairclear",
+      "version": "1.0.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

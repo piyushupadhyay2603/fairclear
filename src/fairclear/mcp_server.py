@@ -6,6 +6,9 @@ and the promotion text stays on the machine. Only the automatic checks run; the
 judgement rules are listed as not checked, for the assistant to weigh itself.
 """
 
+import shutil
+import signal
+import subprocess
 import sys
 from importlib.metadata import version
 from typing import Annotated
@@ -169,13 +172,76 @@ def build_server():
     return server
 
 
+def _mcp_missing(error: ModuleNotFoundError) -> bool:
+    return error.name == "mcp" or (error.name or "").startswith("mcp.")
+
+
 def main() -> None:
     """Run the server over stdin and stdout, as MCP clients expect."""
     try:
         server = build_server()
     except ModuleNotFoundError as error:
-        if error.name != "mcp" and not (error.name or "").startswith("mcp."):
+        if not _mcp_missing(error):
             raise
         print('fairclear-mcp needs the MCP extra: pip install "fairclear[mcp]"', file=sys.stderr)
         sys.exit(2)
-    server.run()
+    try:
+        server.run()
+    except KeyboardInterrupt:  # Ctrl-C: stop quietly, with the usual exit status
+        sys.exit(130)
+
+
+def relaunch_command() -> list[str] | None:
+    """The command that runs this version of the server with the MCP extra through
+    uvx, or None when uvx isn't available."""
+    uvx = shutil.which("uvx")
+    if uvx is None:
+        return None
+    return [uvx, "--from", f"fairclear[mcp]=={version('fairclear')}", "fairclear-mcp"]
+
+
+def _run_child(command: list[str]) -> int:
+    """Run command sharing our stdin and stdout, passing on a stop signal, and return
+    an exit status (128 + the signal number if a signal ended it)."""
+    child = subprocess.Popen(command)
+
+    def forward(signum, frame):
+        child.send_signal(signum)
+
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), forward)
+    # Ctrl-C already reaches the child, which shares our terminal: just wait for it.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    code = child.wait()
+    return 128 - code if code < 0 else code
+
+
+def serve() -> None:
+    """`fairclear mcp`: run the server. Without the MCP extra, run this same version
+    with it through uvx, which is how MCP registries start fairclear (`uvx fairclear
+    mcp`). Only the server writes to stdout; messages go to stderr."""
+    try:
+        import mcp  # noqa: F401
+    except ModuleNotFoundError as error:
+        if not _mcp_missing(error):
+            raise
+        command = relaunch_command()
+        if command is None:
+            print(
+                'fairclear mcp needs the MCP extra: pip install "fairclear[mcp]", '
+                'or run it with uvx: uvx --from "fairclear[mcp]" fairclear-mcp',
+                file=sys.stderr,
+            )
+            sys.exit(2)
+        print(f"fairclear: starting the MCP server with {command[2]} through uvx", file=sys.stderr)
+        sys.stdout.flush()
+        code = _run_child(command)
+        if code not in (0, 130, 143):  # not a normal stop or Ctrl-C/SIGTERM
+            print(
+                f"fairclear: the MCP server stopped with exit code {code}. If {command[2]} "
+                'isn\'t on PyPI (a development install), use: pip install "fairclear[mcp]"',
+                file=sys.stderr,
+            )
+        sys.exit(code)
+    main()
