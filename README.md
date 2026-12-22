@@ -71,6 +71,8 @@ The commands below use [uv](https://docs.astral.sh/uv/)'s `uvx`, which downloads
 claude mcp add fairclear -- uvx --from "fairclear[mcp]" fairclear-mcp
 ```
 
+**Claude Desktop, one click:** download `fairclear-<version>.mcpb` from the [latest release](https://github.com/piyushupadhyay2603/fairclear/releases/latest) and open it, or drag it into Claude Desktop's Settings > Extensions. Claude Desktop installs Python and fairclear's dependencies itself, so the first start needs an internet connection. The first release with a bundle is the next one (1.0.0); until then, use the settings file below.
+
 **Claude Desktop, Cursor and others** that use an `mcpServers` settings file (for Claude Desktop, Settings > Developer > Edit Config; for Cursor, `.cursor/mcp.json`):
 
 ```json

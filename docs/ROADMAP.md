@@ -53,6 +53,6 @@ Candidates for later releases. None of these are checked against the Handbook ye
 ## Milestone 4: publish (current)
 
 - [x] Docs site, and a contributing guide for adding rules
-- [ ] One-click install for Claude Desktop (an `.mcpb` bundle)
+- [x] One-click install for Claude Desktop (an `.mcpb` bundle, attached to each release)
 - [ ] Publish 1.0.0 to PyPI, with everything from milestones 1 to 3
 - [ ] Publish to the MCP Registry
