@@ -31,7 +31,12 @@ fairclear stays cite-only by choice, even though the licence would allow quoting
 
 ## Not yet verified
 
-None at the moment. New rules are added here until their reference has been checked.
+New rules are listed here until their reference has been checked by hand. Findings from these rules say "reference not yet verified".
+
+| Rule | Reference | Based on |
+|---|---|---|
+| `apr-not-labelled-representative` | CONC 3.5.9R(3) | Notes taken on the CONC 3.5 page on 20 December: a representative APR must be accompanied by the word "representative", with an exception. Still to confirm: the paragraph number and what the exception covers. |
+| `apr-required-without-rate` | CONC 3.5.7R | Notes taken on the CONC 3.5 page on 20 December: some promotions must show a representative APR even without a rate (credit aimed at people whose access may be restricted, incentives, favourable comparisons). Still to confirm: the full list of triggers and any exceptions. |
 
 ## Changes to watch
 
@@ -40,5 +45,4 @@ None at the moment. New rules are added here until their reference has been chec
 
 ## Rules found while checking, not yet implemented
 
-- **CONC 3.5.9R(3):** a representative APR must be accompanied by the word "representative" (with an exception).
-- **CONC 3.5.7R:** some promotions (incentives, favourable comparisons, credit for people with poor credit) must show the representative APR even without a rate.
+None at the moment.

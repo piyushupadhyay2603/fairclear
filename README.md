@@ -5,9 +5,9 @@ Check UK financial promotions against FCA rules before they go live.
 fairclear reads marketing copy, such as an ad, an app screen, an email or a landing page, and flags likely problems with the FCA's financial promotion rules. Each finding names the rule, quotes the words that triggered it, and links to the official FCA Handbook.
 
 ```console
-$ echo "Borrow up to £5,000 at 9.9% APR." | fairclear check - --regime credit
+$ echo "Borrow up to £5,000 at 9.9% APR representative." | fairclear check - --regime credit
 [breach] Interest rate or cost of credit shown without a representative example (CONC 3.5.3R(1)(a), CONC 3.5.5R)
-    "Borrow up to £5,000 at 9.9% APR."
+    "Borrow up to £5,000 at 9.9% APR representative."
     A credit promotion that mentions an interest rate or any amount relating to the cost of credit (including fees) must include a representative example. The example is labelled with the words "representative example" and sets out its required items together, such as the rate, the representative APR, the amount of credit, the duration, the total amount payable and the repayments.
     https://handbook.fca.org.uk/handbook/conc3/conc3s5
 Not checked yet (needs an LLM): fair-clear-not-misleading, consumer-understanding

@@ -156,6 +156,127 @@ def zero_rate_without_representative_example(text: str) -> str | None:
     return None
 
 
+# An APR figure: "29.9% APR", "APR 29.9%", "19.9% variable APR", "29.9 per cent APR",
+# "APR (variable) 19.9%", "APR - 29.9%".
+_APR = r"(?:apr|a\.p\.r\.?)(?!\w)"
+_APR_WORD = r"(?:fixed|variable|typical|representative|rep\.?|\(\w+\))"
+_APR_FIGURE = (
+    rf"{_PERCENT}\s*(?:{_APR_WORD}\s*){{0,2}}{_APR}"
+    rf"|\b{_APR}(?:\s*(?:{_APR_WORD}|of|is|from|just|only|up to|at|[:\-–]))*\s*{_PERCENT}"
+)
+# The label: "representative" or "rep", but not "representative example", which labels
+# the example rather than the APR.
+_APR_LABEL = r"\brepresentative\b(?!\s*example)"
+# "Rep" only counts right next to the figure: "Rep. APR 12.9%", "29.9% APR rep".
+_REP_BEFORE = r"\brep\.?\s*\Z"
+_REP_AFTER = r"\A\s*\(?rep\b(?!\.?\s*example)"
+_CLAUSE_END = r"[.!?](?:\s|$)"
+
+
+def _apr_is_labelled(text: str, match: re.Match[str]) -> bool:
+    # The label can sit on the line above or below, as it often does in ads, but not
+    # in another sentence.
+    raw_before = text[max(match.start() - 30, 0) : match.start()]
+    raw_after = text[match.end() : match.end() + 30]
+    if _find(_REP_BEFORE, raw_before) or _find(_REP_AFTER, raw_after):
+        return True
+    before = re.split(_CLAUSE_END, raw_before)[-1]
+    after = re.split(_CLAUSE_END, raw_after)[0]
+    return bool(_find(_APR_LABEL, f"{before} {match.group()} {after}"))
+
+
+# CONC 3.5.9R(3): a representative APR must be labelled with the word "representative"
+# ("29.9% APR representative", "Representative 29.9% APR"). The rule has an exception,
+# so this is a warning.
+@detector("apr-not-labelled-representative")
+def apr_not_labelled_representative(text: str) -> str | None:
+    for match in re.finditer(_APR_FIGURE, text, flags=re.IGNORECASE):
+        if not _apr_is_labelled(text, match):
+            return _quote(text, match)
+    return None
+
+
+# CONC 3.5.7R: a promotion must show a representative APR, even with no rate in it, if
+# it targets people whose access to credit may be restricted, offers an incentive to
+# take credit, or makes a favourable comparison about credit.
+_ACCEPTED = (
+    r"[^.!?\n]{0,30}\b(?:welcome|considered|accepted|ok(?:ay)?|no problem|not a problem"
+    r"|(?:we )?can (?:still )?help)\b"
+)
+_CREDIT_PROBLEM = (
+    r"(?:ccjs?|county court judge?ments?|defaults|arrears|missed payments|ivas?"
+    r"|bankruptcy|debt management plans?)"
+)
+_RESTRICTED_ACCESS = (
+    r"\b(?:bad|poor|adverse|impaired|damaged)\s+credit\b"
+    # ("No credit checks" claims are handled by guaranteed-credit, which knows about
+    # soft searches.)
+    r"|\b(?:low|no|limited|thin|short)\s+credit\s+(?:history|score|rating|record|file)\b"
+    r"|\bshort on credit history\b|\bcredit (?:issues|problems)\b"
+    r"|\bstruggling with (?:your )?credit\b|\brebuild (?:your )?credit\b|\bcredit[- ]builder\b"
+    r"|\bfirst[- ]time borrowers?\b"
+    r"|\b(?:been |were |was )?(?:refused|declined|turned down)\s+"
+    r"(?:elsewhere|before|by (?:your|other))"
+    r"|\bbeen (?:refused|declined|turned down)\b"
+    rf"|\b{_CREDIT_PROBLEM}(?:\s*(?:,|and|or|&)\s*{_CREDIT_PROBLEM}){{0,4}}(?={_ACCEPTED})"
+    rf"|\b(?:for|with) (?:people |those |customers )?(?:with |who have )?{_CREDIT_PROBLEM}\b"
+)
+_MONEY_AMOUNT = r"(?:£|\$|€)\s?\d[\d,]*(?:\.\d+)?"
+_INCENTIVE = (
+    r"\bfree\s+(?:gift|voucher|gift card|iphone|ipad|laptop|tv|holiday|prize)s?\b"
+    r"|\bcash\s?back\b"
+    rf"|{_MONEY_AMOUNT}\s+(?:[A-Z]\w+\s+)?(?:cash|off|reward|bonus|voucher|gift card|credit)\b"
+    rf"|\b(?:welcome|sign[- ]up|joining) bonus\b|\bbonus of {_MONEY_AMOUNT}"
+    rf"|\bget {_MONEY_AMOUNT} back\b"
+    rf"|\bwin\b[^.!?\n]{{0,20}}?(?:{_MONEY_AMOUNT}|holiday|prize|iphone|ipad|car)\b"
+)
+# Deferred payment is itself a credit offer, so it counts in any sentence.
+_DEFERRAL = (
+    r"\bpayment holiday\b|\bno (?:payments?|repayments?) (?:for|until)\b"
+    r"|\b(?:buy|pay) nothing (?:for|until)\b"
+)
+_COMPARISON = (
+    r"\b(?:cheaper|lower|better) than (?:(?:the|other|most|many|your|big|leading|typical)\s+){0,2}"
+    r"(?:high[- ]street|banks?|lenders?|competitors?|rivals?|providers?|average|current|existing"
+    r"|elsewhere|others)\b"
+    r"|\b(?:lower|better|cheaper) (?:rates?|aprs?|deals?|repayments?) than\b"
+    r"|\b(?:lowest|cheapest|best|most competitive)\s+(?:rates?|deals?|loans?|aprs?)\b"
+    rf"|\bsave (?:up to |over )?(?:{_MONEY_AMOUNT}|\d+%)[^.!?\n]{{0,25}}?\b(?:on (?:your )?"
+    r"(?:loan|credit|interest|repayments|borrowing|card)|by (?:switching|consolidating|moving)"
+    r"|when you (?:switch|consolidate|transfer)|(?:a|per) (?:year|month))"
+)
+# Incentives and comparisons only count when the same sentence is about credit.
+_CREDIT_WORD = (
+    r"\b(?:loans?|credit|finance|borrow\w*|lend\w*|cards?|mortgages?|overdrafts?|apr"
+    r"|instalments?|pay (?:later|monthly)|repayments?|balance transfers?|rates?|interest)\b"
+)
+_TYPICAL_APR = r"\btypical\b"
+
+
+@detector("apr-required-without-rate")
+def apr_required_without_rate(text: str) -> str | None:
+    # A "typical" APR is not a representative APR.
+    for match in re.finditer(_APR_FIGURE, text, flags=re.IGNORECASE):
+        if not _find(_TYPICAL_APR, text[max(match.start() - 15, 0) : match.end()]):
+            return None
+    match = _first_unnegated(f"{_RESTRICTED_ACCESS}|{_DEFERRAL}", text)
+    if match:
+        return _quote(text, match)
+    # A heading or neighbouring sentence can supply the credit context:
+    # "WELCOME BONUS\nOpen a credit card today."
+    sentences = list(re.finditer(_SENTENCE, text))
+    for i, sentence in enumerate(sentences):
+        nearby = " ".join(s.group() for s in sentences[max(i - 1, 0) : i + 2])
+        if not _find(_CREDIT_WORD, nearby):
+            continue
+        match = _first_unnegated(
+            f"{_INCENTIVE}|{_COMPARISON}", text, sentence.start(), sentence.end()
+        )
+        if match:
+            return _quote(text, match)
+    return None
+
+
 # CONC 3.3.3R(1): don't say or imply credit is available whatever the customer's
 # circumstances. "Bad credit considered" and "subject to status" are fine: they
 # don't promise acceptance.
@@ -285,7 +406,11 @@ _ABSOLUTE_CLAIM = (
     r"|\bcan'?t lose\b|\bcan\s?not lose\b|\b(?:you'?ll|you will|you)\s+never lose\b"
 )
 # Words that start a new clause after a comma: "we don't offer advice, and our fund…".
-_NEW_CLAUSE = r",\s*(?:and\s+|so\s+|as\s+)?(?:we|you|your|our|it|its|this|these|they|their|the)\b"
+_NEW_CLAUSE = (
+    r"(?:[,:]\s*(?:and\s+|so\s+|as\s+)?|\s(?:and|so)\s+)"
+    r"(?:we|you|your|our|it|its|this|these|they|their|the|everyone|everybody|anyone|all"
+    r"|no one|nobody)\b"
+)
 _NEGATION_BEFORE = (
     r"(?<!\bwhy )\b(?:not|never|no|isn'?t|aren'?t)\s+(?:an?\s+)?\Z"
     # "no deposit bonus or cashback", "no sign-up bonuses, nor free crypto"
@@ -300,6 +425,12 @@ _NEGATION_BEFORE = (
     r"|\b(?:don'?t|do not|doesn'?t|does not|can'?t|cannot|won'?t|will not|never|no longer)\s+"
     r"(?:offer|give(?!\s+up)|provide|promise|guarantee|pay|run)\b"
     rf"(?:(?!\bbut\b|\byet\b|\bhowever\b|\s-\s|{_NEW_CLAUSE})[^.!?;\n])*\Z"
+    # Refusing a kind of customer only covers the next few words: "we never lend to
+    # people with bad credit", "we don't accept CCJs", but not "we don't consider your
+    # credit score, everyone is approved".
+    r"|\b(?:don'?t|do not|doesn'?t|does not|can'?t|cannot|won'?t|will not|never|no longer)\s+"
+    r"(?:lend|accept|approve|consider|work with|deal with)\b"
+    r"(?:\s+(?!(?:and|or|so|but|everyone|everybody)\b)[\w'-]+){0,4}\s+\Z"
 )
 
 

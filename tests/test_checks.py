@@ -289,7 +289,7 @@ def test_r2_f7_bare_zero_percent_is_detected(text):
 
 
 def test_zero_rate_with_a_non_zero_rate_is_the_breach_rule_only():
-    ids = rule_ids("0% for 6 months, then 24.9% APR variable.", Regime.CREDIT)
+    ids = rule_ids("0% for 6 months, then 24.9% APR representative variable.", Regime.CREDIT)
     assert ids == {"rate-without-representative-example"}
 
 
@@ -614,7 +614,9 @@ def test_unverified_rule_is_marked_in_findings_and_cli(monkeypatch):
 
 
 def test_verified_rule_is_not_marked():
-    result = CliRunner().invoke(app, ["check", "-", "-r", "credit"], input="Borrow at 9.9% APR.")
+    result = CliRunner().invoke(
+        app, ["check", "-", "-r", "credit"], input="Borrow at 9.9% APR representative."
+    )
     assert "not yet verified" not in result.output
 
 
@@ -1001,3 +1003,242 @@ def test_delta6_guaranteed_credit(text, flagged):
 )
 def test_delta6_wrapped_capitalised_continuation(text, regime, rule):
     assert rule not in rule_ids(text, regime)
+
+
+# APR labelled "representative" (CONC 3.5.9R(3)).
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Credit card: 29.9% APR.",
+        "Loans with an APR of 6.4%.",
+        "APR 19.9% variable. Subject to status.",
+        "Car finance from 7.9% APR (fixed).",
+        "Representative 22.9% APR.\nBalance transfers at 24.9% APR.",
+    ],
+)
+def test_apr_not_labelled_representative(text):
+    assert "apr-not-labelled-representative" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "29.9% APR representative.",
+        "Representative 29.9% APR (variable).",
+        "Representative APR 19.9%.",
+        "19.9% representative APR.",
+        "Representative\n29.9% APR",
+        "29.9% APR\n(representative)",
+        "Apply today. No APR is shown here.",
+        "Borrow £1,000 over 12 months.",
+    ],
+)
+def test_apr_labelled_representative_passes(text):
+    assert "apr-not-labelled-representative" not in rule_ids(text, Regime.CREDIT)
+
+
+def test_apr_labelling_only_runs_for_credit():
+    assert "apr-not-labelled-representative" not in rule_ids("29.9% APR.", Regime.INVESTMENT)
+
+
+# Representative APR needed even without a rate (CONC 3.5.7R).
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # aimed at people who may find it hard to get credit
+        "Bad credit? We can still help you borrow.",
+        "Loans for people with poor credit.",
+        "CCJs and defaults considered.",
+        "Been refused elsewhere? Apply with us.",
+        "Low credit score? Get a credit card today.",
+        # an incentive to take the credit
+        "Take out a loan and get a free iPad.",
+        "Get £50 cashback when you take out a car finance deal.",
+        "Buy now, pay nothing until next year.",
+        "Enjoy a payment holiday on your new loan.",
+        # a favourable comparison
+        "Our loans are cheaper than the high street banks.",
+        "The lowest rates in the UK on personal loans.",
+        "Switch your card and save £300 a year.",
+    ],
+)
+def test_apr_required_without_rate(text):
+    assert "apr-required-without-rate" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # the APR is there
+        "Bad credit considered. Representative 49.9% APR.",
+        "Get £50 cashback. 19.9% APR representative.",
+        # nothing that needs an APR
+        "Apply online in five minutes.",
+        "Borrow £1,000 to £25,000 over 1 to 7 years.",
+        "Check your eligibility without affecting your credit score.",
+        "No credit card needed to sign up.",
+        "No credit check to see your rate.",
+        # denied
+        "We don't offer cashback or free gifts.",
+        "There is no payment holiday on this loan.",
+    ],
+)
+def test_apr_not_required(text):
+    assert "apr-required-without-rate" not in rule_ids(text, Regime.CREDIT)
+
+
+def test_new_credit_rules_are_marked_unverified():
+    rules = {rule.id: rule for rule in load_rules()}
+    assert rules["apr-not-labelled-representative"].verified is False
+    assert rules["apr-required-without-rate"].verified is False
+
+
+# Review 7 fixes.
+
+
+def test_review7_zero_rate_and_unlabelled_apr_interact():
+    ids = rule_ids("0% for 6 months, then 24.9% APR variable.", Regime.CREDIT)
+    assert ids == {"rate-without-representative-example", "apr-not-labelled-representative"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "19.9% variable APR.",
+        "19.9% fixed APR.",
+        "19.9% typical APR.",
+        "APR (variable) 19.9%.",
+        "APR - 29.9%.",
+        "APR up to 19.9%.",
+        "29.9 per cent APR.",
+        "Representative example: 24.9% APR (variable).",
+    ],
+)
+def test_review7_apr_formats_are_recognised(text):
+    assert "apr-not-labelled-representative" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "29.9% (representative) APR.",
+        "29.9% APR rep.",
+        "Rep. APR 12.9%.",
+        "29.9 per cent APR representative.",
+        "19.9% variable APR representative.",
+    ],
+)
+def test_review7_labelled_aprs_pass(text):
+    assert "apr-not-labelled-representative" not in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # trigger words in other senses
+        "Get your annual bonus early with a salary advance loan.",
+        "Use your voucher code at checkout.",
+        "Cheaper than you think! Loans from our team.",
+        "Cheaper than ever: lovely shoes.",
+        "Free gift wrapping on all orders.",
+        "Default charges welcome you to the account settings page.",
+        "Save 10% on insurance. Loans also available.",
+        "Learn how a CCJ can affect your credit file.",
+        # denials
+        "We never lend to people with bad credit.",
+        "We don't accept CCJs.",
+        # an APR is shown, in any format
+        "Bad credit? 29.9 per cent APR representative.",
+        "Bad credit? Representative 19.9% variable APR.",
+    ],
+)
+def test_review7_apr_not_required(text):
+    assert "apr-required-without-rate" not in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Declined elsewhere? Approved here.",
+        "Loans for first-time borrowers.",
+        "Rebuild your credit with a credit builder card.",
+        "Struggling with credit? We can help with a loan.",
+        "Loans for people with CCJs.",
+        "Missed payments and defaults considered.",
+        "Sign up for our credit card and get a £20 gift card.",
+        "Earn a £100 Amazon voucher when your loan completes.",
+        "Spend £500 on your new card and get £50 back.",
+        "Our loans are cheaper than the big high street banks.",
+        "The lowest rates in the UK.",
+        "Switch your card and save £300 a year.",
+        # a typical APR is not a representative APR
+        "Bad credit? Our typical APR is 19.9%.",
+    ],
+)
+def test_review7_apr_required(text):
+    assert "apr-required-without-rate" in rule_ids(text, Regime.CREDIT)
+
+
+# Delta review after review 7.
+
+
+@pytest.mark.parametrize(
+    ("text", "regime", "rule"),
+    [
+        # a refusal covers the next few words, not a later claim
+        (
+            "We don't consider your credit score, everyone is approved.",
+            Regime.CREDIT,
+            "guaranteed-credit",
+        ),
+        ("We don't lend to scammers, we accept everyone.", Regime.CREDIT, "guaranteed-credit"),
+        ("We don't accept fees: we approve everyone.", Regime.CREDIT, "guaranteed-credit"),
+        ("We don't approve fees and everyone is approved.", Regime.CREDIT, "guaranteed-credit"),
+        (
+            "We don't deal with fraud, risk-free investing.",
+            Regime.INVESTMENT,
+            "absolute-safety-claim",
+        ),
+        (
+            "Buy Bitcoin. We don't accept cash, get £50 when you sign up. "
+            "Don't invest unless you're prepared to lose all the money you invest.",
+            Regime.CRYPTO,
+            "crypto-incentive",
+        ),
+    ],
+)
+def test_delta7_denial_does_not_hide_a_later_claim(text, regime, rule):
+    assert rule in rule_ids(text, regime)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "WELCOME BONUS\nOpen a Platinum Card today. Terms apply.",
+        "Sign-up bonus!\nApply for our new credit card in minutes.",
+        "Cheaper than the banks.\nPersonal loans for you.",
+        "Great loans. Welcome bonus: £100 when you join.",
+        "Borrow £5,000. Win a £500 holiday!",
+    ],
+)
+def test_delta7_credit_context_from_a_neighbouring_line(text):
+    assert "apr-required-without-rate" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text", ["Ask your sales rep about 29.9% APR.", "Our rep can explain. 29.9% APR."]
+)
+def test_delta7_rep_in_another_sense_is_not_a_label(text):
+    assert "apr-not-labelled-representative" in rule_ids(text, Regime.CREDIT)
+
+
+def test_delta7_long_list_of_credit_problems_is_fast():
+    import time
+
+    start = time.perf_counter()
+    rule_ids("ccj, " * 8000, Regime.CREDIT)
+    assert time.perf_counter() - start < 1.0

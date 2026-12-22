@@ -37,6 +37,37 @@
     with a higher APR does not qualify).
   verified: true
 
+# Built from notes taken on the CONC 3.5 page on 2026-12-20. Confirm the paragraph
+# numbers and the exceptions by hand before setting verified: true.
+- id: apr-not-labelled-representative
+  title: APR shown without the word "representative"
+  handbook_ref: CONC 3.5.9R(3)
+  handbook_url: https://handbook.fca.org.uk/handbook/conc3/conc3s5
+  regimes: [credit]
+  severity: warning
+  kind: detector
+  detector: apr-not-labelled-representative
+  summary: >-
+    When a credit promotion gives the representative APR, the word "representative"
+    must go with it, as in "29.9% APR representative". The rule has an exception, so
+    check whether it applies before treating this as a breach.
+  verified: false
+
+- id: apr-required-without-rate
+  title: Representative APR missing from a promotion that needs one
+  handbook_ref: CONC 3.5.7R
+  handbook_url: https://handbook.fca.org.uk/handbook/conc3/conc3s5
+  regimes: [credit]
+  severity: breach
+  kind: detector
+  detector: apr-required-without-rate
+  summary: >-
+    Some credit promotions must show a representative APR even if they give no rate:
+    ones aimed at people who may find it hard to get credit (for example "bad credit
+    considered"), ones that offer an incentive to take the credit (a gift, cashback,
+    a payment holiday), and ones that compare the credit favourably with others.
+  verified: false
+
 - id: guaranteed-credit
   title: Credit offered as if anyone will be accepted
   handbook_ref: CONC 3.3.3R(1)
