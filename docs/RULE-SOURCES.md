@@ -28,15 +28,12 @@ fairclear stays cite-only by choice, even though the licence would allow quoting
 | `past-performance-without-warning` | COBS 4.6.2R(4) | Information showing past performance must contain a prominent warning that the figures refer to the past and that past performance is not a reliable indicator of future results. The other conditions in 4.6.2R (not the most prominent feature, five years of complete 12-month periods, reference period and source, currency, gross performance) are not checked. COBS 4.6 covers non-MiFID business. (Checked on 21 December.) |
 | `fair-clear-not-misleading` | COBS 4.2.1R, CONC 3.3.1R | The same principle for investments and for credit. CONC 3.3.1R(1A)(c) also requires credit promotions to balance benefits with risks. |
 | `consumer-understanding` | PRIN 2A.5.3R | The Consumer Duty outcome on consumer understanding. |
+| `apr-required-without-rate` | CONC 3.5.7R, CONC 3.5.8G | 3.5.7R(1) has three triggers for showing the representative APR: suggesting credit is available to people who might think their access is restricted, a favourable comparison with another person, product or service, and an incentive to apply for or take credit. 3.5.7R(3) exempts overdrafts from some firm types (CONC 5C.1.2R(2)), 0% APR credit and community finance lenders. 3.5.7R(1A): a cash sum for opening a payment account that doesn't mention an overdraft is not an incentive. 3.5.8G: a trading name, website or logo can trigger the rule, comparisons can be implied, and gifts, special offers, discounts and rewards can be incentives. We count a payment holiday as a special offer. Not checked: 3.5.7R(2), the APR must be at least as prominent as the trigger. (Checked on 22 December, version in force from 23 November 2026.) |
+| `apr-not-labelled-representative` | CONC 3.5.9R(3) | The representative APR must be accompanied by the word "representative", unless the APR shown applies to every agreement made as a result of the promotion. CONC 3.5.9-AG says the other representative APR rules still apply in that case. (Checked on 22 December. 3.5.9R was updated on 23 November 2026.) |
 
 ## Not yet verified
 
-New rules are listed here until their reference has been checked by hand. Findings from these rules say "reference not yet verified".
-
-| Rule | Reference | Based on |
-|---|---|---|
-| `apr-not-labelled-representative` | CONC 3.5.9R(3) | Notes taken on the CONC 3.5 page on 20 December: a representative APR must be accompanied by the word "representative", with an exception. Still to confirm: the paragraph number and what the exception covers. |
-| `apr-required-without-rate` | CONC 3.5.7R | Notes taken on the CONC 3.5 page on 20 December: some promotions must show a representative APR even without a rate (credit aimed at people whose access may be restricted, incentives, favourable comparisons). Still to confirm: the full list of triggers and any exceptions. |
+None at the moment. New rules are listed here until their reference has been checked by hand, and their findings say "reference not yet verified".
 
 ## Changes to watch
 
@@ -45,4 +42,6 @@ New rules are listed here until their reference has been checked by hand. Findin
 
 ## Rules found while checking, not yet implemented
 
-None at the moment.
+- CONC 3.5.9R(1): an APR must be shown in the form "%APR".
+- CONC 3.5.9R(2): an APR that can change must be accompanied by the word "variable".
+- CONC 3.5.8G(4): statements about speed or ease of approval or payout ("money in minutes") may be incentives under 3.5.7R(1)(c), depending on context.

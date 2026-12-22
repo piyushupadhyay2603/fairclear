@@ -11,6 +11,7 @@
 - [ ] Check the MiFID parallel to COBS 4.5.2R(2) (COBS 4.5A)
 - [x] A corpus of sample promotions written by us for tests, not copied from real firms (24 to start)
 - [x] Choose a licence (MIT)
+- [ ] Publish v0.1.0 to PyPI (package built in `dist/`)
 
 ## Milestone 2: LLM judgement rules
 
@@ -27,5 +28,5 @@
 
 ## Milestone 4: publish
 
-- [ ] Publish to PyPI and the MCP Registry
+- [ ] Publish to the MCP Registry
 - [ ] Docs site, and a contributing guide for adding rules

@@ -186,8 +186,9 @@ def _apr_is_labelled(text: str, match: re.Match[str]) -> bool:
 
 
 # CONC 3.5.9R(3): a representative APR must be labelled with the word "representative"
-# ("29.9% APR representative", "Representative 29.9% APR"). The rule has an exception,
-# so this is a warning.
+# ("29.9% APR representative", "Representative 29.9% APR"). Not needed when the APR
+# shown applies to every agreement made from the promotion, which the text alone can't
+# tell us, so this is a warning.
 @detector("apr-not-labelled-representative")
 def apr_not_labelled_representative(text: str) -> str | None:
     for match in re.finditer(_APR_FIGURE, text, flags=re.IGNORECASE):
@@ -196,9 +197,12 @@ def apr_not_labelled_representative(text: str) -> str | None:
     return None
 
 
-# CONC 3.5.7R: a promotion must show a representative APR, even with no rate in it, if
+# CONC 3.5.7R(1): a promotion must show a representative APR, even with no rate in it, if
 # it targets people whose access to credit may be restricted, offers an incentive to
-# take credit, or makes a favourable comparison about credit.
+# take credit, or makes a favourable comparison about credit. CONC 3.5.8G(5) lists
+# special offers among incentives; we treat a payment holiday as one. Exceptions in
+# 3.5.7R(3): 0% APR credit (handled below), and overdrafts from some firms and
+# community finance lenders (not detectable from the text).
 _ACCEPTED = (
     r"[^.!?\n]{0,30}\b(?:welcome|considered|accepted|ok(?:ay)?|no problem|not a problem"
     r"|(?:we )?can (?:still )?help)\b"
@@ -251,6 +255,13 @@ _CREDIT_WORD = (
     r"|instalments?|pay (?:later|monthly)|repayments?|balance transfers?|rates?|interest)\b"
 )
 _TYPICAL_APR = r"\btypical\b"
+# CONC 3.5.7R(3)(b): the rule doesn't apply to credit at 0% APR. Only explicit wording
+# counts ("interest-free credit", "0% interest finance"): "interest-free for 12 months"
+# is a promotional period, and "no interest" is too loose to show a 0% APR.
+_INTEREST_FREE = (
+    r"\b(?:interest[- ]free|0\s*%\s*interest)\s+"
+    r"(?:credit|finance|loans?|instalments?|payment plans?|repayment plans?)\b"
+)
 
 
 @detector("apr-required-without-rate")
@@ -259,6 +270,8 @@ def apr_required_without_rate(text: str) -> str | None:
     for match in re.finditer(_APR_FIGURE, text, flags=re.IGNORECASE):
         if not _find(_TYPICAL_APR, text[max(match.start() - 15, 0) : match.end()]):
             return None
+    if _find(_INTEREST_FREE, text) and not _cost_of_credit_matches(text, zero=False):
+        return None
     match = _first_unnegated(f"{_RESTRICTED_ACCESS}|{_DEFERRAL}", text)
     if match:
         return _quote(text, match)

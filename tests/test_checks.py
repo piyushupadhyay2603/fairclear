@@ -1064,6 +1064,15 @@ def test_apr_labelling_only_runs_for_credit():
         "Our loans are cheaper than the high street banks.",
         "The lowest rates in the UK on personal loans.",
         "Switch your card and save £300 a year.",
+        # interest-free only for a period is not 0% APR credit
+        "Interest-free for 12 months. Get a free gift when you buy on finance.",
+        "No interest until 2028 on our sofas, plus a free gift with finance.",
+        # a non-zero rate elsewhere means not all the credit is at 0%
+        "Interest-free credit on sofas, or 9.9% on beds. Free gift with finance.",
+        # loose "no interest" wording doesn't show a 0% APR
+        "Bad credit welcome. No interest charged on our credit card.",
+        "No interest, no fees, no catch. Bad credit considered for our loans.",
+        "Our interest-free period lasts 12 months. Free gift with finance.",
     ],
 )
 def test_apr_required_without_rate(text):
@@ -1085,16 +1094,20 @@ def test_apr_required_without_rate(text):
         # denied
         "We don't offer cashback or free gifts.",
         "There is no payment holiday on this loan.",
+        # 0% APR credit is exempt (CONC 3.5.7R(3)(b))
+        "Interest-free credit on all sofas. Get a free gift when you buy on finance.",
+        "Spread the cost with interest free credit and get £50 cashback.",
+        "0% interest finance. Free delivery and a free gift with every order.",
     ],
 )
 def test_apr_not_required(text):
     assert "apr-required-without-rate" not in rule_ids(text, Regime.CREDIT)
 
 
-def test_new_credit_rules_are_marked_unverified():
+def test_apr_rules_are_verified():
     rules = {rule.id: rule for rule in load_rules()}
-    assert rules["apr-not-labelled-representative"].verified is False
-    assert rules["apr-required-without-rate"].verified is False
+    assert rules["apr-not-labelled-representative"].verified is True
+    assert rules["apr-required-without-rate"].verified is True
 
 
 # Review 7 fixes.
