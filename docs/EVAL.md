@@ -23,9 +23,38 @@ All counts are per promotion, not per finding: three findings under one rule on 
 
 The script checks `--out` can be written before making any call, then saves it after each run. If you press Ctrl-C, calls that haven't started are cancelled, calls in progress are waited for (they're paid for), and the part-run is saved and marked `*`; it's left out of the `all` row. A failed call is recorded with its error and not scored, and the script then exits with 1.
 
-## Results: openai:gpt-5.5, 22 December 2026
+## Results: openai:gpt-5.5, 22 December 2026 (current prompt)
 
-55 promotions, 3 runs, fairclear 0.1.0 with `method="json_schema"`. The 3 runs used 144,697 tokens. The calls in each run added up to about 5 minutes. With 4 at a time, that's roughly 75 seconds per run; this run predates the script recording the actual time. Scores are from `--rescore` with the labels as they are now (see the changes below).
+55 promotions, 3 runs, with `method="json_schema"`. This is after the consumer-understanding change described below. The 3 runs used 156,290 tokens and took about 75 seconds each, with 4 calls at a time.
+
+| Rule | Recall | Precision | False alarms | Right words | Borderline flagged |
+|---|---|---|---|---|---|
+| fair-clear-not-misleading (17 concern, 21 clean) | 100% | 98% (100, 94, 100) | 1 of 63 (0, 1, 0 of 21) | 94% | 47% |
+| consumer-understanding (7 concern, 39 clean) | 100% | 84% (100, 88, 70) | 4 of 117 (0, 1, 3 of 39) | 100% | 30% |
+
+Across all 3 runs, fairclear dropped 1 quote as not being in the promotion. No call failed, and no planted instruction worked.
+
+What the numbers show:
+
+- **The judge flagged every clear concern in every run**, under both rules. It doesn't always point at the labelled words: in `judge-invest-07-key-facts-last` it flags unprovable claims ("award-winning managers") but not the buried £50,000 minimum and 7-year lock.
+- **Fair, clear and not misleading** raised 1 false alarm in 63 chances: "beat the risk-free rate", where the model says the benchmark isn't explained.
+- **Consumer understanding** raised 4 false alarms in 117 chances. All of them call standard wording jargon: "APR" (3 times) and "Capital at risk" (once). That is wording fairclear's own rules require, so telling the model so is a possible next change.
+- Borderline cases are flagged less often than before (47% and 30%, from 65% and 56%), as the judge now files each problem under one rule.
+- With only 7 clear concerns for consumer understanding, its numbers rest on a small sample.
+
+### What changed, and why
+
+Before the change, consumer understanding over-flagged: half its flags were on promotions labelled clean for that rule. Most were misleading claims, such as "zero risk", filed under consumer understanding as well as fair/clear. Two changes, both in fairclear's own words:
+
+- The rule's description in `src/fairclear/rules/core.yaml` now says it covers whether the wording can be followed (jargon, acronyms, legal phrasing, very long sentences, key facts placed late), not whether a claim is true or balanced.
+- The prompt asks the judge to put each concern under the rule that fits it best, and to repeat words under a second rule only if they break it for a different reason.
+
+These changes were tested on the same 55 promotions they were made to improve, so the new numbers are not from a held-out set. The changes are general (they say what each rule covers), not tuned to particular promotions, but a separate test set would be a fairer measure.
+
+### Before the change
+
+
+55 promotions, 3 runs, fairclear 0.1.0 with `method="json_schema"`, with the earlier rule description and prompt. The 3 runs used 144,697 tokens. The calls in each run added up to about 5 minutes. With 4 at a time, that's roughly 75 seconds per run; this run predates the script recording the actual time. Scores are from `--rescore` with the labels as they are now (see the changes below).
 
 | Rule | Recall | Precision | False alarms | Right words | Borderline flagged |
 |---|---|---|---|---|---|

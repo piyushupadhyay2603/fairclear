@@ -67,7 +67,7 @@ What to expect:
 - fairclear checks every quote against the promotion. If the model quotes words that aren't there, or names a rule it wasn't asked about, the finding is dropped and the report says so.
 - Text inside the promotion that tries to give the model instructions is treated as part of the promotion. It can't hide real problems, but the model may report it, or something it says, as a concern of its own.
 - If the LLM call fails, fairclear still prints the automatic checks, then reports the error and exits with `2`.
-- How often it agrees with labelled examples is measured in [docs/EVAL.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/EVAL.md). In short: with `openai:gpt-5.5` it flagged every clearly labelled problem (though not always quoting the key words), but half of its consumer-understanding flags were on copy labelled fine for that rule. The labels are by developers, not compliance professionals, and the sample is small.
+- How often it agrees with labelled examples is measured in [docs/EVAL.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/EVAL.md). In short: with `openai:gpt-5.5` it flagged every clearly labelled problem (though not always quoting the key words), with 1 false alarm in 63 for fair/clear and 4 in 117 for consumer understanding. The labels are by developers, not compliance professionals, and the sample is small.
 
 In Python, pass any LangChain chat model:
 
