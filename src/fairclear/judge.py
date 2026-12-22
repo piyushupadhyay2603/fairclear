@@ -54,6 +54,9 @@ class Judge(Protocol):
     def judge(self, text: str, rules: Sequence[Rule]) -> Judgement: ...
 
 
+CALL_FAILED = "the LLM call failed"
+
+
 class JudgeError(Exception):
     """The LLM call failed or returned something unusable."""
 
@@ -88,13 +91,17 @@ def build_messages(text: str, rules: Sequence[Rule]) -> list[tuple[str, str]]:
 class LangChainJudge:
     """A judge backed by any LangChain chat model that supports structured output.
 
-    Extra keyword arguments go to the model's `with_structured_output`, for example
-    `method="json_schema"`.
+    Extra keyword arguments go to the model's `with_structured_output`. `method`
+    defaults to "json_schema", the provider's own structured output, which works on
+    models that don't allow a forced tool call. For a model without it, some provider
+    packages switch to tool calling and others fail; pass method="function_calling"
+    for those.
     """
 
     def __init__(self, model: "BaseChatModel", **structured_output_kwargs: object) -> None:
         if "include_raw" in structured_output_kwargs:
             raise TypeError("LangChainJudge sets include_raw itself")
+        structured_output_kwargs.setdefault("method", "json_schema")
         self._model = model.with_structured_output(
             Verdict, include_raw=True, **structured_output_kwargs
         )
@@ -103,7 +110,7 @@ class LangChainJudge:
         try:
             result = self._model.invoke(build_messages(text, rules))
         except Exception as error:
-            raise JudgeError(f"the LLM call failed: {error}") from error
+            raise JudgeError(f"{CALL_FAILED}: {error}") from error
         try:
             return _to_judgement(result)
         except JudgeError:

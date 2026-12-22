@@ -32,19 +32,59 @@ uv tool install fairclear
 ## Usage
 
 ```console
-fairclear check FILE --regime credit|investment|crypto [--regime ...] [--json]
+fairclear check FILE --regime credit|investment|crypto [--regime ...] [--json] [--llm PROVIDER:MODEL]
 ```
 
 - Pass `-` as the file to read from stdin.
 - `--json` prints a machine-readable report.
-- Exit codes: `0` means no breach was found, `1` means at least one finding has severity `breach` (so you can fail a CI build), and `2` means fairclear couldn't run, for example because the file is missing or isn't UTF-8 text.
+- `--llm` also runs the judgement rules through an LLM (see below).
+- Exit codes: `0` means no breach was found, `1` means at least one finding has severity `breach` (so you can fail a CI build), and `2` means fairclear couldn't run, for example because the file is missing or isn't UTF-8 text, or the LLM check failed.
+
+## Checking the judgement rules with an LLM
+
+Some rules need reading in context, such as whether the overall impression is fair or the language is plain. With `--llm`, fairclear sends the promotion to a model you choose, using your own account:
+
+```console
+pip install "fairclear[openai]"
+export OPENAI_API_KEY=...
+fairclear check promo.txt --regime credit --llm openai:gpt-5.5
+```
+
+| Provider | Install | Credentials | Example |
+|---|---|---|---|
+| OpenAI | `fairclear[openai]` | `OPENAI_API_KEY` | `openai:gpt-5.5` |
+| Anthropic | `fairclear[anthropic]` | `ANTHROPIC_API_KEY` | `anthropic:claude-opus-5-5` |
+| Google | `fairclear[google]` | `GOOGLE_API_KEY` | `google:gemini-pro-latest` |
+| Groq | `fairclear[groq]` | `GROQ_API_KEY` | `groq:openai/gpt-oss-120b` |
+| Mistral | `fairclear[mistral]` | `MISTRAL_API_KEY` | `mistral:mistral-large-latest` |
+| Ollama (local) | `fairclear[ollama]` | none | `ollama:llama3.2` |
+
+Each provider is a [LangChain](https://python.langchain.com/) chat model, asked for structured output. Choose a model that supports structured output (JSON schema); with some providers, Groq for one, other models fail. fairclear never stores keys, and sends nothing anywhere unless you pass `--llm`. So far it has been tried with real calls to OpenAI only; the others are expected to work through LangChain but are not yet verified.
+
+What to expect:
+
+- LLM findings are marked `[LLM]`, are at most a `warning`, and never fail a build on their own. They quote the promotion's exact words, and may suggest a rewrite.
+- fairclear checks every quote against the promotion. If the model quotes words that aren't there, or names a rule it wasn't asked about, the finding is dropped and the report says so.
+- Text inside the promotion that tries to give the model instructions is treated as part of the promotion. It can't hide real problems, but the model may report it, or something it says, as a concern of its own.
+- If the LLM call fails, fairclear still prints the automatic checks, then reports the error and exits with `2`.
+
+In Python, pass any LangChain chat model:
+
+```python
+from langchain_openai import ChatOpenAI
+from fairclear import LangChainJudge, check
+
+report = check(text, ["credit"], judge=LangChainJudge(ChatOpenAI(model="gpt-5.5")))
+```
+
+In `--json` output, LLM findings have `"source": "llm"`, an `explanation` and an optional `suggested_rewrite`. `judged` lists the rules the LLM checked, and `rejected` lists the findings fairclear dropped, with the reason.
 
 ## How rules work
 
 Rules live in [`src/fairclear/rules/`](https://github.com/piyushupadhyay2603/fairclear/tree/main/src/fairclear/rules) as YAML. There are two kinds:
 
 - **detector**: a deterministic check in Python, for mechanical requirements. Example: "an interest rate is shown, so is there a representative example?"
-- **judgement**: a check that needs reading in context, such as overall balance or whether the language is plain. An LLM will run these. They are listed as "not checked" until it does.
+- **judgement**: a check that needs reading in context, such as overall balance or whether the language is plain. An LLM runs these when you pass `--llm`. Otherwise they are listed as "not checked".
 
 Each rule cites the Handbook by reference and links to it. **The rule pack does not contain FCA Handbook text.** Summaries are written in our own words, and links always point to the live, definitive text. (The Handbook can be reused under the Open Government Licence; see [docs/RULE-SOURCES.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/RULE-SOURCES.md#handbook-terms-of-use).) `verified: true` means the reference and link were checked by hand against the live Handbook. [docs/RULE-SOURCES.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/RULE-SOURCES.md) records when, and what each rule is based on. Findings from a rule that isn't verified yet say "reference not yet verified".
 
@@ -67,7 +107,7 @@ The automatic checks match patterns in text. They don't understand it. They will
 - Whether a representative example is complete and prominent, beyond its main parts being present
 - Anything that depends on layout, images or prominence
 
-The LLM judgement rules (see the roadmap) are meant to cover these. Treat every finding as something to look at, not a verdict.
+The LLM judgement rules (`--llm`) catch some of these, but they make mistakes too. Treat every finding as something to look at, not a verdict.
 
 ## Licence
 

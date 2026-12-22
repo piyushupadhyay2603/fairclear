@@ -36,9 +36,11 @@ Candidates for later releases. None of these are checked against the Handbook ye
 
 ## Milestone 2: LLM judgement rules (current)
 
-- [ ] Run `judgement` rules through an LLM with structured output (Pydantic)
-- [ ] Each finding cites a rule and quotes the exact span. Suggested rewrites are optional.
-- [ ] Provider-agnostic, with a mock provider for tests
+- [x] Run `judgement` rules through an LLM with structured output (Pydantic)
+- [x] Each finding cites a rule and quotes the exact span. Suggested rewrites are optional.
+- [x] Provider-agnostic, through LangChain, with fakes and recorded answers for tests
+- [x] `--llm provider:model` in the CLI (OpenAI, Anthropic, Google, Groq, Mistral, Ollama)
+- [ ] Try each provider with a real call (OpenAI done)
 - [ ] Measure the judge against the labelled corpus
 
 ## Milestone 3: where people write copy

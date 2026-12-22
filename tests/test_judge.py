@@ -459,7 +459,9 @@ def test_cli_shows_llm_findings_and_rejections(tmp_path, monkeypatch):
         ]
     )
     monkeypatch.setattr(
-        fairclear.cli, "run_check", lambda text, regime: check(text, regime, judge=judge)
+        fairclear.cli,
+        "run_check",
+        lambda text, regime, judge=None, _j=judge: check(text, regime, judge=_j),
     )
     path = tmp_path / "promo.txt"
     path.write_text(PROMO, encoding="utf-8")
@@ -492,7 +494,9 @@ def test_cli_strips_control_characters_from_model_text(tmp_path, monkeypatch):
         ]
     )
     monkeypatch.setattr(
-        fairclear.cli, "run_check", lambda text, regime: check(text, regime, judge=judge)
+        fairclear.cli,
+        "run_check",
+        lambda text, regime, judge=None, _j=judge: check(text, regime, judge=_j),
     )
     path = tmp_path / "promo.txt"
     path.write_text(PROMO, encoding="utf-8")
@@ -583,7 +587,9 @@ def test_cli_puts_model_text_on_one_line_without_hidden_characters(tmp_path, mon
         ]
     )
     monkeypatch.setattr(
-        fairclear.cli, "run_check", lambda text, regime: check(text, regime, judge=judge)
+        fairclear.cli,
+        "run_check",
+        lambda text, regime, judge=None, _j=judge: check(text, regime, judge=_j),
     )
     path = tmp_path / "promo.txt"
     path.write_text(PROMO, encoding="utf-8")
