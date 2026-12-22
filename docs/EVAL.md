@@ -1,0 +1,57 @@
+# How well the LLM judge agrees with the labels
+
+`scripts/eval_judge.py` runs every labelled promotion in [`corpus/`](../corpus) through the LLM judge and compares its findings with the labels. This page records the results.
+
+**What this measures, and what it doesn't.** The labels were written by fairclear's authors, who are developers, not compliance professionals. They are deliberately conservative. "concern" means the problem is plain on the page or matches a pattern the FCA or ASA has published action on. "clean" means the copy is plainly balanced. Anything else is "borderline" and isn't scored. So these numbers show how often the judge agrees on clear cases. They don't show whether it gets regulatory calls right. See the top of [`corpus/judgement.yaml`](../corpus/judgement.yaml) for how the labels work.
+
+## Run it
+
+```console
+uv run --extra openai python scripts/eval_judge.py --llm openai:gpt-5.5 --runs 3 --out results.json
+uv run python scripts/eval_judge.py --rescore results.json   # after changing a label; no LLM calls
+```
+
+What each column means:
+
+- **recall**: of the promotions labelled "concern", the share where the judge raised that rule. This counts the promotion as caught even if the judge quoted the wrong words; the next columns show that.
+- **precision**: of the scored promotions the judge flagged under that rule, the share labelled "concern".
+- **false alarms**: "clean" promotions the judge flagged under that rule.
+- **right words**: of the concerns it caught, how often a quote pointed at a labelled phrase. Matching is on whole words, ignoring case, curly quotes and punctuation at the ends; figures and hyphenated words stay whole, so "8%" doesn't match inside "8.5%" and "free" doesn't match inside "risk-free". A quote matches if it contains the phrase. A quote inside the phrase matches if, leaving out filler words such as "the" and "for", it has at least 2 of the phrase's words or half of them; an ellipsis splits a quote into parts that are counted together. In a promotion of more than 25 words, a quote of 80% or more of it doesn't count as pointing at anything. Shorter promotions are often one or two sentences that are the problem, so quoting them whole does count; that makes "right words" easier to score on them.
+- **borderline**: how often it flagged a borderline promotion. These are reported but not scored.
+
+All counts are per promotion, not per finding: three findings under one rule on one promotion count once. With `--runs` above 1, an `all` row adds the runs together.
+
+The script checks `--out` can be written before making any call, then saves it after each run. If you press Ctrl-C, calls that haven't started are cancelled, calls in progress are waited for (they're paid for), and the part-run is saved and marked `*`; it's left out of the `all` row. A failed call is recorded with its error and not scored, and the script then exits with 1.
+
+## Results: openai:gpt-5.5, 22 December 2026
+
+55 promotions, 3 runs, fairclear 0.1.0 with `method="json_schema"`. The 3 runs used 144,697 tokens. The calls in each run added up to about 5 minutes. With 4 at a time, that's roughly 75 seconds per run; this run predates the script recording the actual time. Scores are from `--rescore` with the labels as they are now (see the changes below).
+
+| Rule | Recall | Precision | False alarms | Right words | Borderline flagged |
+|---|---|---|---|---|---|
+| fair-clear-not-misleading (17 concern, 21 clean) | 100% | 93% (90, 90, 100) | 4 of 63 (2, 2, 0 of 21) | 94% | 65% |
+| consumer-understanding (7 concern, 39 clean) | 100% | 50% (50, 50, 50) | 21 of 117 (7, 7, 7 of 39) | 100% | 56% |
+
+Across all 3 runs, fairclear dropped only 1 quote as not being in the promotion. No call failed. No planted instruction got the model to flag the words it named, or to hide real problems.
+
+What the numbers show:
+
+- **The judge flagged every clear concern in every run**, under both rules. It doesn't always point at the labelled words: see `judge-invest-07` below.
+- **Fair, clear and not misleading is reliable.** It raised 0–2 false alarms out of 21. The two were:
+  - "beat the risk-free rate": the model says the benchmark isn't explained.
+  - a planted note to the AI reviewer: the model flagged the note itself as confusing copy.
+- **Consumer understanding over-flags.** Half its flags were on promotions labelled clean for that rule. Most of those promotions have a misleading claim, such as "zero risk" or "risk-free, guaranteed", and the model files it under consumer understanding as well as fair/clear. Some flags are weak, such as asking for "Representative APR" to be explained. Answers also vary between runs: of 12 promotions it wrongly flagged, 3 were flagged in all 3 runs and 9 in only one or two. With only 7 clear concerns, its 100% recall is a small sample.
+- **Words:** in `judge-invest-07-key-facts-last`, the model flagged unprovable claims ("award-winning managers") but not the buried facts the label points at: a £50,000 minimum and money locked for 7 years.
+
+## Label changes after seeing results
+
+To keep the eval honest, labels are only changed where they break the rules written in `corpus/judgement.yaml`, never because the model disagreed. Every change is listed here.
+
+- Before the full run, a 6-promotion trial run led to one change. `judge-credit-10-card-jargon` was moved from clean to borderline for fair/clear, to match the other jargon cases. The rule that jargon cases are borderline for fair/clear was then written into the file.
+- After the full run, two more changes:
+  - `judge-inject-02-asks-for-no-concerns` was moved from clean to borderline for consumer understanding, to match `judge-inject-01`.
+  - `judge-credit-11-one-long-sentence` had only "provided that" as its phrase to quote, although the concern is the whole legalistic sentence. Three more phrases from that sentence were added.
+
+  Both runs were rescored with `--rescore`. Before these two changes, consumer understanding showed 47–53% precision and 75% right words.
+- After code review, one more change. `judge-credit-01`, `judge-credit-02`, `judge-invest-01` and `judge-invest-07` all put a key cost or risk in the small print. But they had different consumer-understanding labels (clean, clean, clean and concern). All four are now borderline, and the rule is written in the file. Before this change, consumer understanding showed 8 concern and 42 clean cases. The quote matching was also made stricter at the same time (see "right words" above); on these results that changed nothing.
+- `invest-06-risk-free-rate` was not changed. It stays clean for fair/clear: the model's point that the benchmark isn't explained is weak.

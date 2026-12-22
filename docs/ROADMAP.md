@@ -41,7 +41,8 @@ Candidates for later releases. None of these are checked against the Handbook ye
 - [x] Provider-agnostic, through LangChain, with fakes and recorded answers for tests
 - [x] `--llm provider:model` in the CLI (OpenAI, Anthropic, Google, Groq, Mistral, Ollama)
 - [ ] Try each provider with a real call (OpenAI done)
-- [ ] Measure the judge against the labelled corpus
+- [x] Measure the judge against the labelled corpus ([results](EVAL.md))
+- [ ] Cut false alarms from the consumer-understanding rule (half its flags today)
 
 ## Milestone 3: where people write copy
 
