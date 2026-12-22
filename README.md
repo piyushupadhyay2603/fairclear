@@ -29,6 +29,12 @@ or, with [uv](https://docs.astral.sh/uv/):
 uv tool install fairclear
 ```
 
+**Not yet on PyPI:** the release there (0.1.0) has the automatic checks only. The LLM judge (`--llm`) and the MCP server described below come in the next release. Until then, install from GitHub, naming the extras you need:
+
+```console
+pip install "fairclear[openai,mcp] @ git+https://github.com/piyushupadhyay2603/fairclear"
+```
+
 ## Usage
 
 ```console
@@ -39,6 +45,36 @@ fairclear check FILE --regime credit|investment|crypto [--regime ...] [--json] [
 - `--json` prints a machine-readable report.
 - `--llm` also runs the judgement rules through an LLM (see below).
 - Exit codes: `0` means no breach was found, `1` means at least one finding has severity `breach` (so you can fail a CI build), and `2` means fairclear couldn't run, for example because the file is missing or isn't UTF-8 text, or the LLM check failed.
+
+## Use it from Claude, Cursor and other AI assistants (MCP)
+
+fairclear includes an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can check copy for you: ask "is this ad OK to publish?" and it calls fairclear. Your assistant's app starts the server on your own machine; nothing is hosted, and the promotion text isn't sent anywhere by fairclear. It isn't on PyPI yet (see [Install](#install)); until it is, use `"fairclear[mcp] @ git+https://github.com/piyushupadhyay2603/fairclear"` in place of `"fairclear[mcp]"` below.
+
+It has two tools:
+
+- `check_promotion(text, regimes)`: runs the automatic checks, with each finding's severity, the words that caused it and the Handbook reference. The judgement rules aren't run, and are listed under `not_checked` for the assistant or a human reviewer to weigh.
+- `list_rules(regime)`: lists what fairclear checks.
+
+The commands below use [uv](https://docs.astral.sh/uv/)'s `uvx`, which downloads fairclear the first time and reuses that copy; to move to a newer release, run `uv cache clean fairclear`. With pip instead, run `pip install "fairclear[mcp]"` and use `fairclear-mcp` as the command.
+
+**Claude Code:**
+
+```console
+claude mcp add fairclear -- uvx --from "fairclear[mcp]" fairclear-mcp
+```
+
+**Claude Desktop, Cursor and others** that use an `mcpServers` settings file (for Claude Desktop, Settings > Developer > Edit Config; for Cursor, `.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "fairclear": {
+      "command": "uvx",
+      "args": ["--from", "fairclear[mcp]", "fairclear-mcp"]
+    }
+  }
+}
+```
 
 ## Checking the judgement rules with an LLM
 
