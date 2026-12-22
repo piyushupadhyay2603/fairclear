@@ -5,6 +5,7 @@ the rule looks breached, or None when it doesn't.
 """
 
 import re
+from bisect import bisect_left
 from collections.abc import Callable
 
 Detector = Callable[[str], str | None]
@@ -47,6 +48,9 @@ _LOOKALIKES = str.maketrans(
         "\u200d": None,
         "\u2060": None,
         "\ufeff": None,
+        # Control characters, as from a PDF or a bad paste. Those Python counts as
+        # whitespace (tab, line breaks, form feed, 0x1C-0x1F) stay and become spaces below.
+        **{chr(c): None for c in [*range(0x00, 0x09), *range(0x0E, 0x1C), 0x7F]},
     }
 )
 
@@ -106,7 +110,9 @@ def _quote(text: str, match: re.Match[str], context: int = 30) -> str:
     return f"{prefix}{quote}{suffix}"
 
 
-_PERCENT = r"\d+(?:\.\d+)?\s*(?:%|per\s?cent\b)"
+# (?<!\d): a figure starts at its first digit. Without it, a long run of digits is
+# retried from every digit, which takes time that grows with the square of its length.
+_PERCENT = r"(?<!\d)\d+(?:\.\d+)?\s*(?:%|per\s?cent\b)"
 # "rate" as a verb: "customers rate us", "would rate the app 5 stars".
 _NOT_VERB_RATE = r"(?!\s+(?:us|our|it|them|the|this|that|their|my|your|its|a|an|him|her)\b)"
 _COST_OF_CREDIT = (
@@ -156,6 +162,11 @@ _FINANCE_CUE = (
 
 
 def _cost_amount(text: str) -> re.Match[str] | None:
+    # Found once and reused, so copy with many amounts stays fast: the sentences, where
+    # each ends, and whether the copy around a sentence is about credit.
+    sentences: list[re.Match[str]] = []
+    ends: list[int] = []
+    about_credit: dict[int, bool] = {}
     for match in re.finditer(_COST_AMOUNT, text, flags=re.IGNORECASE):
         if _is_zero(match.group()):
             continue
@@ -163,10 +174,14 @@ def _cost_amount(text: str) -> re.Match[str] | None:
             continue
         # Only a cost of credit when the copy around it is about credit: "car finance from
         # £149 a month", not "insurance from £12 a month" or "rent from £800 pcm".
-        sentences = [m for m in re.finditer(_SENTENCE, text)]
-        index = next(i for i, m in enumerate(sentences) if m.end() >= match.end())
-        nearby = " ".join(m.group() for m in sentences[max(index - 1, 0) : index + 2])
-        if not _find(f"{_STRONG_CREDIT_WORD}|{_FINANCE_CUE}", nearby):
+        if not sentences:
+            sentences = list(re.finditer(_SENTENCE, text))
+            ends = [m.end() for m in sentences]
+        index = bisect_left(ends, match.end())  # the first sentence ending at or after it
+        if index not in about_credit:
+            nearby = " ".join(m.group() for m in sentences[max(index - 1, 0) : index + 2])
+            about_credit[index] = bool(_find(f"{_STRONG_CREDIT_WORD}|{_FINANCE_CUE}", nearby))
+        if not about_credit[index]:
             continue
         return match
     return None
@@ -177,7 +192,7 @@ def _cost_amount(text: str) -> re.Match[str] | None:
 _REPRESENTATIVE = r"\brepresentative example\b"
 # Parts of a representative example. These are a heuristic, not the rule's own list.
 _EXAMPLE_PARTS = (
-    r"\d+(?:\.\d+)?\s*%\s*apr\b|\bapr\b[^.\n]{0,10}?\d+(?:\.\d+)?\s*%",
+    r"(?<!\d)\d+(?:\.\d+)?\s*%\s*apr\b|\bapr\b[^.\n]{0,10}?\d+(?:\.\d+)?\s*%",
     r"\btotal (?:amount )?(?:payable|repayable|to repay|cost of credit)\b",
     r"£\s?\d",
     r"\b\d+\s*(?:months?|years?|weeks?)\b",
@@ -618,7 +633,7 @@ def benefit_without_risk(text: str) -> str | None:
     return None
 
 
-_NUMBER_PCT = r"[+]?\d+(?:\.\d+)?\s*(?:%|per\s?cent\b)"
+_NUMBER_PCT = r"(?:\+|(?<!\d))\d+(?:\.\d+)?\s*(?:%|per\s?cent\b)"  # see _PERCENT
 # Things whose past growth is investment performance (not fees, staff or customers).
 _INVESTMENT_SUBJECT = (
     r"\b(?:funds?|portfolios?|investments?|shares?|stocks?|index|trusts?|isas?|pensions?|sipps?"
@@ -768,7 +783,8 @@ def crypto_missing_risk_warning(text: str) -> str | None:
 # tools, and lower fees for everyone, are not incentives (4.12A.9G). An offer only
 # for moving existing holdings between platforms is allowed (4.12A.7R(4)).
 _MONEY = r"(?:£|\$|€)\s?\d[\d,]*(?:\.\d+)?"
-_TICKER_AMOUNT = rf"\d[\d,]*(?:\.\d+)?\s*(?:{_CRYPTO_NAMES})"
+# Starts at a figure's first digit, as _PERCENT does: not after a digit or "digit,".
+_TICKER_AMOUNT = rf"(?<!\d)(?<!\d,)\d[\d,]*(?:\.\d+)?\s*(?:{_CRYPTO_NAMES})"
 _CRYPTO_THING = rf"(?:{_CRYPTO_NAMES}|crypto|coins?|tokens?)"
 # "Free Bitcoin price alerts", "free crypto guide": information, not an incentive.
 _INFORMATION = (

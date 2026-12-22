@@ -36,6 +36,7 @@ Changelog = "https://github.com/piyushupadhyay2603/fairclear/commits/main"
 
 [project.scripts]
 fairclear = "fairclear.cli:app"
+fairclear-mcp = "fairclear.mcp_server:main"
 
 [project.optional-dependencies]
 llm = [
@@ -65,6 +66,9 @@ mistral = [
     "langchain-core>=1.9,<2",
     "langchain-mistralai>=1.2,<2",
 ]
+mcp = [
+    "mcp>=2.4,<3",
+]
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
@@ -75,6 +79,7 @@ dev = [
     "langchain-anthropic>=1.9,<2",
     "langchain-core>=1.9,<2",
     "langchain-openai>=1.8,<2",
+    "mcp>=2.4,<3",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
