@@ -1,0 +1,43 @@
+# The documentation site, built with Zensical (https://zensical.org) and published to
+# GitHub Pages by .github/workflows/docs.yml.
+#
+#   uv run --group docs zensical serve    # preview at http://localhost:8000
+#
+# Most pages include sections of README.md (marked "--8<-- [start:name]"), so the README
+# and the site can't drift apart. docs/rules.md is generated: see scripts/rules_page.py.
+
+[project]
+site_name = "fairclear"
+site_description = "Check UK financial promotions against FCA rules before they go live."
+site_url = "https://piyushupadhyay2603.github.io/fairclear/"
+repo_url = "https://github.com/piyushupadhyay2603/fairclear"
+repo_name = "piyushupadhyay2603/fairclear"
+copyright = "fairclear is MIT licensed. Not legal advice. Handbook references are © FCA."
+docs_dir = "docs"
+site_dir = "site"
+strict = true
+nav = [
+  { "Home" = "index.md" },
+  { "Install" = "install.md" },
+  { "Command line" = "cli.md" },
+  { "AI assistants (MCP)" = "mcp.md" },
+  { "GitHub Action" = "github-action.md" },
+  { "LLM judgement" = "llm.md" },
+  { "Rules" = "rules.md" },
+  { "How rules work" = "how-rules-work.md" },
+  { "Known limitations" = "limitations.md" },
+  { "How well the LLM judge agrees" = "EVAL.md" },
+  { "Rule sources" = "RULE-SOURCES.md" },
+  { "Contributing" = "contributing.md" },
+  { "Roadmap" = "ROADMAP.md" },
+]
+
+[project.theme]
+features = ["content.code.copy", "navigation.footer"]
+
+[project.markdown_extensions]
+attr_list = {}
+tables = {}
+admonition = {}
+pymdownx.superfences = {}
+pymdownx.snippets = { base_path = ["."], check_paths = true }

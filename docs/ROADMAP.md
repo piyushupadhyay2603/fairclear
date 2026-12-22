@@ -45,14 +45,14 @@ Candidates for later releases. None of these are checked against the Handbook ye
 - [x] Stop consumer understanding calling required wording ("APR", "Capital at risk") jargon
 - [x] A held-out set of labelled promotions, to measure prompt changes fairly ([results](EVAL.md))
 
-## Milestone 3: where people write copy (current)
+## Milestone 3: where people write copy (done)
 
 - [x] MCP server: `check_promotion` and `list_rules` tools for Claude, Cursor and others
 - [x] GitHub Action: check copy files in pull requests
-- [ ] Next.js playground: paste copy, see findings highlighted inline
 
-## Milestone 4: publish
+## Milestone 4: publish (current)
 
-- [ ] Publish 1.0.0 to PyPI, once milestones 1 to 3 are done
+- [x] Docs site, and a contributing guide for adding rules
+- [ ] One-click install for Claude Desktop (an `.mcpb` bundle)
+- [ ] Publish 1.0.0 to PyPI, with everything from milestones 1 to 3
 - [ ] Publish to the MCP Registry
-- [ ] Docs site, and a contributing guide for adding rules

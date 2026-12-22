@@ -2,6 +2,7 @@
 
 Check UK financial promotions against FCA rules before they go live.
 
+<!-- --8<-- [start:intro] -->
 fairclear reads marketing copy, such as an ad, an app screen, an email or a landing page, and flags likely problems with the FCA's financial promotion rules. Each finding names the rule, quotes the words that triggered it, and links to the official FCA Handbook.
 
 ```console
@@ -14,10 +15,12 @@ Not checked yet (needs an LLM): fair-clear-not-misleading, consumer-understandin
 ```
 
 > **Not legal advice.** fairclear is a first-pass check to help people who write and review financial promotions. It does not replace a compliance review, and passing its checks does not mean a promotion is compliant. It is not affiliated with or endorsed by the Financial Conduct Authority. The FCA Handbook is the definitive source for the rules.
+<!-- --8<-- [end:intro] -->
 
 ## Install
 
-fairclear is an early alpha (v0.1.0). Expect the rules and output to change before 1.0 (see the [roadmap](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/ROADMAP.md)).
+<!-- --8<-- [start:install] -->
+fairclear is an early alpha (v0.1.0). Expect the rules and output to change before 1.0 (see the [roadmap](https://piyushupadhyay2603.github.io/fairclear/ROADMAP/)).
 
 ```console
 pip install fairclear
@@ -29,14 +32,16 @@ or, with [uv](https://docs.astral.sh/uv/):
 uv tool install fairclear
 ```
 
-**Not yet on PyPI:** the release there (0.1.0) has the automatic checks only. The LLM judge (`--llm`) and the MCP server described below come in the next release. Until then, install from GitHub, naming the extras you need:
+**Not yet on PyPI:** the release there (0.1.0) has the automatic checks only. The LLM judge (`--llm`) and the MCP server come in the next release. Until then, install from GitHub, naming the extras you need:
 
 ```console
 pip install "fairclear[openai,mcp] @ git+https://github.com/piyushupadhyay2603/fairclear"
 ```
+<!-- --8<-- [end:install] -->
 
 ## Usage
 
+<!-- --8<-- [start:usage] -->
 ```console
 fairclear check FILE --regime credit|investment|crypto [--regime ...] [--format text|json|github] [--fail-on breach|warning|info|never] [--llm PROVIDER:MODEL]
 ```
@@ -44,12 +49,14 @@ fairclear check FILE --regime credit|investment|crypto [--regime ...] [--format 
 - Pass `-` as the file to read from stdin.
 - `--format json` (or `--json`) prints a machine-readable report; `--format github` prints GitHub Actions annotations.
 - `--fail-on` sets which findings make the exit code `1`: `breach` (the default), `warning`, `info` (any finding) or `never`.
-- `--llm` also runs the judgement rules through an LLM (see below).
+- `--llm` also runs the judgement rules through an LLM (see "Checking the judgement rules with an LLM").
 - Exit codes: `0` means nothing failed, `1` means at least one finding is as severe as `--fail-on` (by default, a `breach`; so you can fail a CI build), and `2` means fairclear couldn't run, for example because the file is missing or isn't UTF-8 text, or the LLM check failed.
+<!-- --8<-- [end:usage] -->
 
 ## Use it from Claude, Cursor and other AI assistants (MCP)
 
-fairclear includes an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can check copy for you: ask "is this ad OK to publish?" and it calls fairclear. Your assistant's app starts the server on your own machine; nothing is hosted, and the promotion text isn't sent anywhere by fairclear. It isn't on PyPI yet (see [Install](#install)); until it is, use `"fairclear[mcp] @ git+https://github.com/piyushupadhyay2603/fairclear"` in place of `"fairclear[mcp]"` below.
+<!-- --8<-- [start:mcp] -->
+fairclear includes an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can check copy for you: ask "is this ad OK to publish?" and it calls fairclear. Your assistant's app starts the server on your own machine; nothing is hosted, and the promotion text isn't sent anywhere by fairclear. It isn't on PyPI yet (see Install); until it is, use `"fairclear[mcp] @ git+https://github.com/piyushupadhyay2603/fairclear"` in place of `"fairclear[mcp]"` below.
 
 It has two tools:
 
@@ -76,9 +83,11 @@ claude mcp add fairclear -- uvx --from "fairclear[mcp]" fairclear-mcp
   }
 }
 ```
+<!-- --8<-- [end:mcp] -->
 
 ## Check copy in pull requests (GitHub Action)
 
+<!-- --8<-- [start:action] -->
 If your website or app copy lives in a GitHub repository, fairclear can check it in every pull request. Findings appear as annotations on the lines that caused them, and a summary table lists each file:
 
 ```yaml
@@ -106,9 +115,11 @@ jobs:
 The action checks each file's whole text, as written. Markup inside a phrase (an HTML tag or entity, Markdown emphasis, a JSON escape) can hide the phrase from the checks, so keep copy as plain as the format allows. It installs fairclear from the action's own copy, so pin a release tag or commit instead of `@main` once one exists.
 
 The CLI can do the same anywhere: `--format github` prints findings as GitHub annotations, and `--fail-on` sets which severity fails the run.
+<!-- --8<-- [end:action] -->
 
 ## Checking the judgement rules with an LLM
 
+<!-- --8<-- [start:llm] -->
 Some rules need reading in context, such as whether the overall impression is fair or the language is plain. With `--llm`, fairclear sends the promotion to a model you choose, using your own account:
 
 ```console
@@ -134,7 +145,7 @@ What to expect:
 - fairclear checks every quote against the promotion. If the model quotes words that aren't there, or names a rule it wasn't asked about, the finding is dropped and the report says so.
 - Text inside the promotion that tries to give the model instructions is treated as part of the promotion. It can't hide real problems, but the model may report it, or something it says, as a concern of its own.
 - If the LLM call fails, fairclear still prints the automatic checks, then reports the error and exits with `2`.
-- How often it agrees with labelled examples is measured in [docs/EVAL.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/EVAL.md). In short: with `openai:gpt-5.5` it flagged every clearly labelled problem (though not always quoting the key words), with 1 false alarm in 63 for fair/clear and 4 in 117 for consumer understanding. On a separate held-out set of 25 promotions it agreed with every clear label. The labels are by developers, not compliance professionals, and the sample is small.
+- How often it agrees with labelled examples is measured in [How well the LLM judge agrees](https://piyushupadhyay2603.github.io/fairclear/EVAL/). In short: with `openai:gpt-5.5` it flagged every clearly labelled problem (though not always quoting the key words), with 1 false alarm in 63 for fair/clear and 4 in 117 for consumer understanding. On a separate held-out set of 25 promotions it agreed with every clear label. The labels are by developers, not compliance professionals, and the sample is small.
 
 In Python, pass any LangChain chat model:
 
@@ -146,24 +157,30 @@ report = check(text, ["credit"], judge=LangChainJudge(ChatOpenAI(model="gpt-5.5"
 ```
 
 In `--json` output, LLM findings have `"source": "llm"`, an `explanation` and an optional `suggested_rewrite`. `judged` lists the rules the LLM checked, and `rejected` lists the findings fairclear dropped, with the reason.
+<!-- --8<-- [end:llm] -->
 
 ## How rules work
 
+<!-- --8<-- [start:rules] -->
 Rules live in [`src/fairclear/rules/`](https://github.com/piyushupadhyay2603/fairclear/tree/main/src/fairclear/rules) as YAML. There are two kinds:
 
 - **detector**: a deterministic check in Python, for mechanical requirements. Example: "an interest rate is shown, so is there a representative example?"
 - **judgement**: a check that needs reading in context, such as overall balance or whether the language is plain. An LLM runs these when you pass `--llm`. Otherwise they are listed as "not checked".
 
-Each rule cites the Handbook by reference and links to it. **The rule pack does not contain FCA Handbook text.** Summaries are written in our own words, and links always point to the live, definitive text. (The Handbook can be reused under the Open Government Licence; see [docs/RULE-SOURCES.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/RULE-SOURCES.md#handbook-terms-of-use).) `verified: true` means the reference and link were checked by hand against the live Handbook. [docs/RULE-SOURCES.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/RULE-SOURCES.md) records when, and what each rule is based on. Findings from a rule that isn't verified yet say "reference not yet verified".
+Each rule cites the Handbook by reference and links to it. **The rule pack does not contain FCA Handbook text.** Summaries are written in our own words, and links always point to the live, definitive text. (The Handbook can be reused under the Open Government Licence; see [Rule sources](https://piyushupadhyay2603.github.io/fairclear/RULE-SOURCES/#handbook-terms-of-use).) `verified: true` means the reference and link were checked by hand against the live Handbook. [Rule sources](https://piyushupadhyay2603.github.io/fairclear/RULE-SOURCES/) records when, and what each rule is based on. Findings from a rule that isn't verified yet say "reference not yet verified".
+<!-- --8<-- [end:rules] -->
 
 ## Sample promotions
 
-[`corpus/promotions.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/promotions.yaml) holds 27 made-up promotions across credit, investments and crypto, written for fairclear (no real firm's copy). Each is labelled with the rules a careful reviewer would expect to fire, and the test suite checks fairclear against them. [`corpus/judgement.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/judgement.yaml) adds 28 more for the LLM judgement rules; all 55 carry judgement labels, and [`corpus/holdout.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/holdout.yaml) keeps 25 apart for measuring changes fairly (see [docs/EVAL.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/EVAL.md)). Today fairclear agrees on 25 of 27. The 2 known gaps are both false alarms: a warning about other firms' "guaranteed approval" ads, and the finance term "risk-free rate".
+<!-- --8<-- [start:samples] -->
+[`corpus/promotions.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/promotions.yaml) holds 27 made-up promotions across credit, investments and crypto, written for fairclear (no real firm's copy). Each is labelled with the rules a careful reviewer would expect to fire, and the test suite checks fairclear against them. [`corpus/judgement.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/judgement.yaml) adds 28 more for the LLM judgement rules; all 55 carry judgement labels, and [`corpus/holdout.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/holdout.yaml) keeps 25 apart for measuring changes fairly (see [How well the LLM judge agrees](https://piyushupadhyay2603.github.io/fairclear/EVAL/)). Today fairclear agrees on 25 of 27. The 2 known gaps are both false alarms: a warning about other firms' "guaranteed approval" ads, and the finance term "risk-free rate".
 
 [`tests/data/stress.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/tests/data/stress.yaml) is a larger stress set: over 200 cases written to break the rules (standard wording, patterns from published FCA and ASA cases, denials, keywords used in another sense, numbers, formatting), checked in both directions for every automatic rule. The tests also run each case through rewordings that must not change the answer (capitals, curly quotes, non-breaking spaces, line endings), try odd inputs, and check that long inputs can't make the patterns hang. Known gaps are marked in the file.
+<!-- --8<-- [end:samples] -->
 
 ## Known limitations
 
+<!-- --8<-- [start:limitations] -->
 The automatic checks match patterns in text. They don't understand it. They will miss some problems and flag some copy that is fine, for example:
 
 - Rhetoric and warnings about other people's claims ("don't fall for ads promising guaranteed approval", "don't believe anyone who says it's risk-free"). Simple denials such as "not a risk-free investment" or "we don't offer sign-up bonuses or cashback" are handled.
@@ -176,11 +193,16 @@ The automatic checks match patterns in text. They don't understand it. They will
 - Anything that depends on layout, images or prominence
 
 The LLM judgement rules (`--llm`) catch some of these, but they make mistakes too. Treat every finding as something to look at, not a verdict.
+<!-- --8<-- [end:limitations] -->
 
 ## Licence
 
+<!-- --8<-- [start:licence] -->
 MIT. See [LICENSE](https://github.com/piyushupadhyay2603/fairclear/blob/main/LICENSE). This covers fairclear's own code and text. The FCA Handbook is not included. Handbook references are © FCA.
+<!-- --8<-- [end:licence] -->
 
-## Status
+## Documentation and contributing
 
-Early. See [docs/ROADMAP.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/ROADMAP.md).
+Full documentation, including every rule fairclear checks: https://piyushupadhyay2603.github.io/fairclear/
+
+To add a rule or fix one, see [Contributing](https://piyushupadhyay2603.github.io/fairclear/contributing/). What's planned is in the [roadmap](https://piyushupadhyay2603.github.io/fairclear/ROADMAP/).
