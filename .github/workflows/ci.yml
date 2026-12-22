@@ -26,3 +26,32 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv build
+
+  # Runs the GitHub Action itself (action.yml) on the sample files.
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: breach
+        uses: ./
+        continue-on-error: true
+        with:
+          files: tests/data/action/breach/*.md
+          regimes: credit
+      - id: clean
+        uses: ./
+        with:
+          files: |
+            tests/data/action/clean/**/*.md
+          regimes: credit
+      - name: Check what the action reported
+        env:
+          BREACH_OUTCOME: ${{ steps.breach.outcome }}
+          BREACH_FINDINGS: ${{ steps.breach.outputs.findings }}
+          CLEAN_CHECKED: ${{ steps.clean.outputs.files-checked }}
+          CLEAN_FINDINGS: ${{ steps.clean.outputs.findings }}
+        run: |
+          test "$BREACH_OUTCOME" = failure
+          test "$BREACH_FINDINGS" = 1
+          test "$CLEAN_CHECKED" = 2
+          test "$CLEAN_FINDINGS" = 0

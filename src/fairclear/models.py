@@ -72,6 +72,19 @@ class Finding(BaseModel):
     handbook_ref: str
     handbook_url: HttpUrl
     evidence: str | None = None
+    matched: str | None = Field(
+        default=None,
+        description="The exact words that triggered an automatic check. evidence quotes "
+        "them with some context around them.",
+    )
+    line: int | None = Field(
+        default=None,
+        description="The line of the checked text where the finding's words start, from 1. "
+        "None when they can't be placed.",
+    )
+    end_line: int | None = Field(
+        default=None, description="The line where the finding's words end."
+    )
     verified: bool = Field(
         description="False when the rule's Handbook reference hasn't been checked by hand yet.",
     )
