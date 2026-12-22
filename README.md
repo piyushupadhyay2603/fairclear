@@ -17,6 +17,20 @@ Not checked yet (needs an LLM): fair-clear-not-misleading, consumer-understandin
 > **Not legal advice.** fairclear is a first-pass check to help people who write and review financial promotions. It does not replace a compliance review, and passing its checks does not mean a promotion is compliant. It is not affiliated with or endorsed by the Financial Conduct Authority. The FCA Handbook is the definitive source for the rules.
 <!-- --8<-- [end:intro] -->
 
+## Why not just ask an LLM?
+
+<!-- --8<-- [start:why] -->
+A good LLM can review a promotion well, and often spots more than fairclear's automatic checks: tone, overall impression, things no fixed rule covers. fairclear isn't a smarter reviewer. It gives you what a chat answer can't:
+
+- **The same answer every time.** The same copy always gets the same findings, so "did this pass?" has one answer. Ask an LLM twice and the list can change.
+- **It can stop a bad promotion going live.** Exit codes and the [GitHub Action](https://piyushupadhyay2603.github.io/fairclear/github-action/) fail a build or a pull request automatically, on every change, without anyone remembering to ask.
+- **References you can trust.** Every rule cites the FCA Handbook, and each reference was checked by hand against the live text. LLMs can misremember or invent rule numbers.
+- **Tested, with known limits.** The automatic checks are tested against over 200 written cases, and the LLM judgement rules are measured against 80 labelled promotions, so you can see where fairclear is right and where it falls short.
+- **Private, fast and free.** The automatic checks run on your own machine in milliseconds, at no cost per check. No copy is sent anywhere unless you choose an LLM with `--llm`.
+
+The two work best together: fairclear is a dependable floor of checks that must never be missed, and an LLM adds judgement on top. fairclear supports both ways round. `--llm` adds an LLM's judgement to fairclear's checks, and the [MCP server](https://piyushupadhyay2603.github.io/fairclear/mcp/) lets an assistant such as Claude call fairclear, so its answer rests on verified rules rather than memory.
+<!-- --8<-- [end:why] -->
+
 ## Install
 
 <!-- --8<-- [start:install] -->
