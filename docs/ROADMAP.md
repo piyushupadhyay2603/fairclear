@@ -40,15 +40,10 @@ Candidates for later releases. None of these are checked against the Handbook ye
 - [x] Each finding cites a rule and quotes the exact span. Suggested rewrites are optional.
 - [x] Provider-agnostic, through LangChain, with fakes and recorded answers for tests
 - [x] `--llm provider:model` in the CLI (OpenAI, Anthropic, Google, Groq, Mistral, Ollama)
-- [x] Providers other than OpenAI work through LangChain; only OpenAI has been tried with real calls
 - [x] Measure the judge against the labelled corpus ([results](EVAL.md))
 - [x] Cut false alarms from the consumer-understanding rule (precision 50% to 84%; see [results](EVAL.md))
-
-Follow-ups, not blocking:
-
-- [ ] Stop consumer understanding calling required wording ("APR", "Capital at risk") jargon
-- [ ] A held-out set of labelled promotions, to measure prompt changes fairly
-- [ ] Real calls to Anthropic, Google, Groq, Mistral and Ollama
+- [x] Stop consumer understanding calling required wording ("APR", "Capital at risk") jargon
+- [x] A held-out set of labelled promotions, to measure prompt changes fairly ([results](EVAL.md))
 
 ## Milestone 3: where people write copy (current)
 

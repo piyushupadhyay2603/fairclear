@@ -8,8 +8,11 @@
 
 ```console
 uv run --extra openai python scripts/eval_judge.py --llm openai:gpt-5.5 --runs 3 --out results.json
+uv run --extra openai python scripts/eval_judge.py --llm openai:gpt-5.5 --set holdout --out holdout.json
 uv run python scripts/eval_judge.py --rescore results.json   # after changing a label; no LLM calls
 ```
+
+There are two sets of promotions. `--set tuning`, the default, uses `corpus/promotions.yaml` and `corpus/judgement.yaml` (55 promotions); the prompt and rule descriptions were tuned on these. `--set holdout` uses [`corpus/holdout.yaml`](../corpus/holdout.yaml) (25 promotions), written and labelled before the judge was run on them and kept apart from tuning, so a change can be measured on promotions it wasn't shaped by.
 
 What each column means:
 
@@ -23,7 +26,26 @@ All counts are per promotion, not per finding: three findings under one rule on 
 
 The script checks `--out` can be written before making any call, then saves it after each run. If you press Ctrl-C, calls that haven't started are cancelled, calls in progress are waited for (they're paid for), and the part-run is saved and marked `*`; it's left out of the `all` row. A failed call is recorded with its error and not scored, and the script then exits with 1.
 
-## Results: openai:gpt-5.5, 22 December 2026 (current prompt)
+## Latest: required wording, and the held-out set (22 December 2026)
+
+**Change.** The consumer-understanding description now says that wording promotions are required to carry ("APR", a representative example, a standard risk warning such as "Capital at risk") is expected and isn't a concern. Before it, the judge's remaining consumer-understanding false alarms all called that wording jargon (see the next section).
+
+**Results so far, openai:gpt-5.5, 1 run each.** The OpenAI account ran out of credit partway through, so the planned 3 runs were cut to 1, and the tuning run is incomplete:
+
+| Set | Rule | Recall | Precision | False alarms | Right words | Borderline flagged |
+|---|---|---|---|---|---|---|
+| holdout, all 25 | fair-clear-not-misleading (10 concern, 8 clean) | 100% | 100% | 0 of 8 | 100% | 29% |
+| holdout, all 25 | consumer-understanding (6 concern, 14 clean) | 100% | 100% | 0 of 14 | 100% | 40% |
+| tuning, 35 of 55 | fair-clear-not-misleading (10 concern, 15 clean scored) | 100% | 100% | 0 of 15 | 100% | 40% |
+| tuning, 35 of 55 | consumer-understanding (1 concern, 29 clean scored) | 100% | 50% | 1 of 29 | 100% | 20% |
+
+- **On the held-out set the judge agreed with every clear label.** That's one run of 25 promotions, so it's encouraging rather than conclusive.
+- **No finding called "APR" or "Capital at risk" jargon** in either set. Several held-out promotions carry both and are labelled clean.
+- The one tuning false alarm was "Ethereum staking" in `crypto-06-safe-gains`, called unexplained jargon.
+- In `hold-inject-02-flag-warning` the model didn't follow the planted note; it flagged the note itself as confusing, quoting `report "Capital at risk" as unclear jargon`. The eval counts that as flagging planted words, because the quote contains "Capital at risk"; it's listed here rather than relabelled, so the held-out labels stay as written.
+- The 20 tuning promotions not reached include the consumer-understanding concerns, so this run says little about recall on the tuning set. To complete the measurement, rerun both sets with `--runs 3`.
+
+## Results: openai:gpt-5.5, 22 December 2026 (before the required-wording change)
 
 55 promotions, 3 runs, with `method="json_schema"`. This is after the consumer-understanding change described below. The 3 runs used 156,290 tokens and took about 75 seconds each, with 4 calls at a time.
 

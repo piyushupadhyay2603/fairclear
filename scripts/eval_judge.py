@@ -5,6 +5,9 @@
 This calls the provider once per promotion per run, using your own credentials,
 so it costs money and isn't run in CI. Labels are explained at the top of
 corpus/judgement.yaml: only "concern" and "clean" are scored.
+
+--set tuning (the default) uses the promotions the prompt was tuned on;
+--set holdout uses corpus/holdout.yaml, kept apart to measure changes fairly.
 """
 
 import argparse
@@ -31,6 +34,7 @@ from fairclear.providers import redact
 
 CORPUS = Path(__file__).resolve().parent.parent / "corpus"
 FILES = ("promotions.yaml", "judgement.yaml")
+SETS = {"tuning": FILES, "holdout": ("holdout.yaml",)}
 LABELS = ("concern", "clean", "borderline")
 
 
@@ -42,10 +46,10 @@ class LabelError(ValueError):
     """A promotion's labels don't follow the format in corpus/judgement.yaml."""
 
 
-def load_corpus(directory: Path = CORPUS) -> list[dict]:
-    """Every promotion from all corpus files. Each must have judgement labels."""
+def load_corpus(directory: Path = CORPUS, files: tuple[str, ...] = FILES) -> list[dict]:
+    """Every promotion from the given corpus files. Each must have judgement labels."""
     promotions = []
-    for name in FILES:
+    for name in files:
         promotions += yaml.safe_load((directory / name).read_text(encoding="utf-8")) or []
     check_labels(promotions)
     return promotions
@@ -424,6 +428,7 @@ def evaluate(
     runs: int = 1,
     workers: int = 4,
     save: Callable[[dict], None] | None = None,
+    corpus_set: str = "tuning",
 ) -> dict:
     """Run the judge over the promotions. save(results) is called after each run,
     and with what's done so far if the eval is stopped with Ctrl-C."""
@@ -432,6 +437,7 @@ def evaluate(
         "llm": llm,
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
         "fairclear": version("fairclear"),
+        "set": corpus_set,
         "promotions": len(promotions),
         "judgement_rules": rules,
         "runs": [],
@@ -498,7 +504,14 @@ def rescore(path: Path, out: Path | None = None) -> int:
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         print(f"eval_judge: can't read results from {path}: {error!r}", file=sys.stderr)
         return 2
-    by_id = {p["id"]: p for p in load_corpus()}
+    corpus_set = results.get("set", "tuning")
+    if corpus_set not in SETS:
+        print(
+            f"eval_judge: can't read results from {path}: unknown set {corpus_set!r}",
+            file=sys.stderr,
+        )
+        return 2
+    by_id = {p["id"]: p for p in load_corpus(files=SETS[corpus_set])}
     for run, outcomes in zip(results["runs"], runs, strict=True):
         missing = [o.id for o in outcomes if o.id not in by_id]
         if missing:
@@ -551,6 +564,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Score saved results against the current labels, without calling the LLM.",
     )
     parser.add_argument("--runs", type=_positive, default=1, help="Repeat, as answers vary.")
+    parser.add_argument(
+        "--set",
+        choices=sorted(SETS),
+        default="tuning",
+        help="Promotions to use: those the prompt was tuned on, or the held-out ones.",
+    )
     parser.add_argument("--only", help="Comma-separated promotion ids, for a small run.")
     parser.add_argument("--workers", type=_positive, default=4, help="Calls at once.")
     parser.add_argument("--out", type=Path, help="Write the full results here as JSON.")
@@ -562,7 +581,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.rescore:
             return rescore(args.rescore, args.out)
-        promotions = load_corpus()
+        promotions = load_corpus(files=SETS[args.set])
     except LabelError as error:
         print(f"eval_judge: corpus labels: {error}", file=sys.stderr)
         return 2
@@ -591,7 +610,9 @@ def main(argv: list[str] | None = None) -> int:
             write_results(results, args.out)  # reports a failure; the eval goes on
 
     try:
-        results = evaluate(promotions, lambda: judge, args.llm, args.runs, args.workers, save)
+        results = evaluate(
+            promotions, lambda: judge, args.llm, args.runs, args.workers, save, args.set
+        )
     except KeyboardInterrupt:
         saved = f"; finished calls were saved to {args.out}" if args.out else ""
         print(f"eval_judge: stopped{saved}", file=sys.stderr)

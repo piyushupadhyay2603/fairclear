@@ -251,7 +251,7 @@ def test_rescore_uses_the_current_labels_without_calling_anything(tmp_path, monk
     capsys.readouterr()
 
     # Relabel: the compliant loan is now said to be a concern the judge missed.
-    def relabelled(directory=eval_judge.CORPUS):
+    def relabelled(directory=eval_judge.CORPUS, files=eval_judge.FILES):
         corpus = [dict(p) for p in PROMOTIONS]
         for p in corpus:
             if p["id"] == "credit-01-compliant-loan":
@@ -481,7 +481,7 @@ def test_bad_labels_stop_the_eval(tmp_path, monkeypatch, change, message, capsys
     with pytest.raises(eval_judge.LabelError, match=message):
         eval_judge.load_corpus(tmp_path)
     # main() calls load_corpus() with its default folder.
-    monkeypatch.setattr(eval_judge.load_corpus, "__defaults__", (tmp_path,))
+    monkeypatch.setattr(eval_judge.load_corpus, "__defaults__", (tmp_path, eval_judge.FILES))
     assert eval_judge.main(["--llm", "fake:judge"]) == 2
     assert "corpus labels:" in capsys.readouterr().err
 
@@ -700,3 +700,30 @@ def test_from_dict_checks_field_types(change):
 
 def test_an_impossible_out_name_is_an_error_not_a_traceback(tmp_path):
     assert eval_judge.check_out(tmp_path / ("x" * 300 + ".json"))
+
+
+# The held-out set
+
+HOLDOUT = eval_judge.load_corpus(files=eval_judge.SETS["holdout"])
+
+
+def test_holdout_is_separate_from_the_tuning_set_and_big_enough():
+    tuning = {p["id"] for p in PROMOTIONS}
+    holdout = [p["id"] for p in HOLDOUT]
+    assert len(holdout) == len(set(holdout)) and not tuning & set(holdout)
+    assert {_flat(p["text"]) for p in PROMOTIONS}.isdisjoint(_flat(p["text"]) for p in HOLDOUT)
+    for rule, concerns, cleans in [(F, 8, 6), (U, 5, 10)]:
+        labels = [p["judgement"][rule] for p in HOLDOUT]
+        assert labels.count("concern") >= concerns and labels.count("clean") >= cleans
+
+
+def test_main_runs_the_holdout_set(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr("fairclear.providers.make_judge", lambda spec: Judge(lambda t: Judgement()))
+    out = tmp_path / "holdout.json"
+    assert eval_judge.main(["--llm", "fake:x", "--set", "holdout", "--out", str(out)]) == 0
+    results = json.loads(out.read_text())
+    assert results["set"] == "holdout" and results["promotions"] == len(HOLDOUT)
+    assert eval_judge.main(["--rescore", str(out)]) == 0
+    results["set"] = "nonsense"
+    out.write_text(json.dumps(results))
+    assert eval_judge.main(["--rescore", str(out)]) == 2
