@@ -57,16 +57,30 @@ def normalise(text: str) -> str:
     Replaces curly quotes, unicode dashes and non-breaking spaces with plain ones,
     removes invisible characters and collapses runs of spaces. Line breaks are kept,
     because headings, bullets and paragraphs are real boundaries, except where a line
-    break only wraps a sentence (the line ends mid-sentence and the next line starts
-    with a letter, or the next line starts in lowercase), so a phrase wrapped across
-    lines still matches. Evidence is quoted
+    break only wraps a sentence, so a phrase wrapped across lines still matches:
+    - the line ends in a letter, comma, semicolon or apostrophe and the next line
+      starts with a letter, or the next line starts in lowercase; or
+    - in all-caps copy, both lines have no lowercase letters and the first ends in a
+      capital letter, comma, semicolon or apostrophe (a line ending in a figure, "%"
+      or ")" is left as it is). Evidence is quoted
     from the normalised text.
     """
     text = text.translate(_LOOKALIKES).replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"[^\S\n]+", " ", text)  # runs of spaces and tabs
     text = re.sub(r" ?\n ?", "\n", text)
     text = re.sub(r"(?<=[a-z,;'])\n(?=[A-Za-z])|\n(?=[a-z])", " ", text)  # soft wrap
+    # The same in all-caps copy, but only when both lines are in capitals, so a line
+    # ending in "APR" isn't joined to an ordinary line below it.
+    text = re.sub(r"(?<=[A-Z,;'])\n(?=[A-Z]{2}|[A-Z]\b)", lambda m: _caps_wrap(text, m), text)
     return text.strip()
+
+
+def _caps_wrap(text: str, match: re.Match[str]) -> str:
+    previous = text[text.rfind("\n", 0, match.start()) + 1 : match.start()]
+    following = text[match.end() :].split("\n", 1)[0]
+    if re.search(r"[a-z]", previous) or re.search(r"[a-z]", following):
+        return "\n"
+    return " "
 
 
 def _find(pattern: str, text: str) -> re.Match[str] | None:
@@ -93,15 +107,71 @@ def _quote(text: str, match: re.Match[str], context: int = 30) -> str:
 
 
 _PERCENT = r"\d+(?:\.\d+)?\s*(?:%|per\s?cent\b)"
+# "rate" as a verb: "customers rate us", "would rate the app 5 stars".
+_NOT_VERB_RATE = r"(?!\s+(?:us|our|it|them|the|this|that|their|my|your|its|a|an|him|her)\b)"
 _COST_OF_CREDIT = (
     # a figure followed closely by a cost-of-credit word: "9.9% APR", "9.9% fixed"
-    rf"{_PERCENT}[^.\n]{{0,15}}?\b(?:apr|p\.?a\.?|interest|rates?|fixed|variable)(?!\w)"
+    rf"{_PERCENT}[^.!?\n]{{0,15}}?\b(?:apr|p\.?a\.?|interest|fixed|variable"
+    # "rate" but not the verb: "95% of customers rate us"
+    rf"|rates?{_NOT_VERB_RATE})(?!\w)"
     # a cost-of-credit word followed by a figure: "Rates from 9.9%", "Loans from 9.9 per cent"
-    rf"|\b(?:apr|interest|rates?|borrow(?:ing)?|loans?|credit)\b[^.\n]{{0,30}}?{_PERCENT}"
+    rf"|\b(?:apr|interest|rates?{_NOT_VERB_RATE}|borrow(?:ing)?|loans?|credit)\b"
+    rf"[^.!?\n]{{0,30}}?{_PERCENT}"
     # a bare 0% offer: "0% for 12 months", "0% on balance transfers". This also catches
     # "0% arrangement fee" on purpose: fees are part of the cost of credit.
-    r"|(?<![\d.])0\s*%"
+    r"|(?<![\d.])0\s*%|\bzero\s*(?:%|per\s?cent\b)"
 )
+# Savings and deposit interest is not the cost of credit: "earn 4.5% interest on your
+# savings". A figure labelled APR, or a sentence that is also about borrowing ("borrow
+# against your savings at 6%"), is still credit.
+_NOT_CREDIT_RATE = r"\b(?:savings?|savers?|isas?|aer|earn(?:s|ing)?|deposit accounts?)\b"
+# Money amounts that relate to the cost of credit (CONC 3.5.5R): repayments
+# ("£89 a month", "from £25 a week", "monthly repayments of £92.18") and fees
+# ("arrangement fee £195"). The amount borrowed ("borrow £3,000") is not one.
+_PER_PERIOD = (
+    r"(?:a|per|each|every)\s+(?:month|week|day|fortnight)|pcm|p/?m|p/?w|/\s?(?:month|mo|week|wk)"
+)
+_COST_AMOUNT = (
+    rf"£\s?\d[\d,]*(?:\.\d+)?\s*(?:{_PER_PERIOD})\b"
+    r"|\b(?:monthly|weekly)\s+(?:re)?payments?\s+(?:of\s+|from\s+)?(?:just\s+|only\s+)?£\s?\d"
+    r"|\b(?:re)?payments?\s+of\s+(?:just\s+|only\s+)?£\s?\d"
+    r"|\b(?:arrangement|admin(?:istration)?|broker|set[- ]up|application|late payment"
+    r"|annual|account)\s+fees?\b[^.!?\n]{0,15}?£\s?\d"
+    r"|£\s?\d[\d,]*(?:\.\d+)?\s+(?:arrangement|admin(?:istration)?|broker|set[- ]up"
+    r"|application|annual)\s+fees?\b"
+)
+# Repayments people earn or save are not a cost: "save £50 a month", "earn £10 a week".
+_NOT_A_COST = (
+    r"\b(?:save|saves|saving|earn|earns|spend|spends|cashback|rewards?|win|pocket|salary"
+    r"|income|rent|bills?|premiums?|insurance|cover|subscriptions?|membership|plan)\b"
+    r"[^.!?\n]{0,30}\Z"
+)
+
+
+# Wording that shows a price is paid on credit even without the word "finance".
+_FINANCE_CUE = (
+    r"\b(?:drive away|no deposit|deposit (?:of|from|required|needed)|spread the cost"
+    r"|brokers?|arrangement fees?|(?:re)?payments?)\b"
+)
+
+
+def _cost_amount(text: str) -> re.Match[str] | None:
+    for match in re.finditer(_COST_AMOUNT, text, flags=re.IGNORECASE):
+        if _is_zero(match.group()):
+            continue
+        if _find(_NOT_A_COST, text[max(match.start() - 40, 0) : match.start()]):
+            continue
+        # Only a cost of credit when the copy around it is about credit: "car finance from
+        # £149 a month", not "insurance from £12 a month" or "rent from £800 pcm".
+        sentences = [m for m in re.finditer(_SENTENCE, text)]
+        index = next(i for i, m in enumerate(sentences) if m.end() >= match.end())
+        nearby = " ".join(m.group() for m in sentences[max(index - 1, 0) : index + 2])
+        if not _find(f"{_STRONG_CREDIT_WORD}|{_FINANCE_CUE}", nearby):
+            continue
+        return match
+    return None
+
+
 # CONC 3.5.5R(5)(b): the example must be labelled with the words "representative example".
 # ("29.9% APR representative" labels the APR under CONC 3.5.9R(3), not the example.)
 _REPRESENTATIVE = r"\brepresentative example\b"
@@ -125,23 +195,45 @@ def _has_representative_example(text: str) -> bool:
 
 
 def _is_zero(figure: str) -> bool:
+    if re.search(r"\bzero\b", figure, flags=re.IGNORECASE):
+        return True
     numbers = re.findall(r"\d+(?:\.\d+)?", figure)
     return bool(numbers) and all(float(n) == 0 for n in numbers)
 
 
 def _cost_of_credit_matches(text: str, *, zero: bool) -> re.Match[str] | None:
     for match in re.finditer(_COST_OF_CREDIT, text, flags=re.IGNORECASE):
-        if _is_zero(match.group()) == zero:
-            return match
+        if _is_zero(match.group()) != zero:
+            continue
+        sentence = _sentence_around(text, match)
+        if (
+            not _find(r"\bapr\b", match.group())
+            and _find(_NOT_CREDIT_RATE, sentence)
+            and not _find(_STRONG_CREDIT_WORD, sentence)
+        ):
+            continue  # savings interest, unless the sentence is also about borrowing
+        return match
     return None
+
+
+def _sentence_around(text: str, match: re.Match[str]) -> str:
+    start = max(text.rfind(c, 0, match.start()) for c in ".!?\n") + 1
+    ends = [i for i in (text.find(c, match.end()) for c in ".!?\n") if i != -1]
+    return text[start : min(ends) if ends else len(text)]
 
 
 @detector("rate-without-representative-example")
 def rate_without_representative_example(text: str) -> str | None:
     match = _cost_of_credit_matches(text, zero=False)
+    if not match and not _zero_rate_context(text):
+        match = _cost_amount(text)  # a 0% offer's repayments are left to the 0% rule
     if match and not _has_representative_example(text):
         return _quote(text, match)
     return None
+
+
+def _zero_rate_context(text: str) -> bool:
+    return bool(_cost_of_credit_matches(text, zero=True) or _find(_INTEREST_FREE, text))
 
 
 @detector("zero-rate-without-representative-example")
@@ -232,6 +324,9 @@ _INCENTIVE = (
     rf"|{_MONEY_AMOUNT}\s+(?:[A-Z]\w+\s+)?(?:cash|off|reward|bonus|voucher|gift card|credit)\b"
     rf"|\b(?:welcome|sign[- ]up|joining) bonus\b|\bbonus of {_MONEY_AMOUNT}"
     rf"|\bget {_MONEY_AMOUNT} back\b"
+    r"|\b(?:refer|introduce|invite)\s+(?:a\s+|your\s+)?friends?\b"
+    rf"|\b(?:get|earn|receive|claim)\s+(?:an?\s+extra\s+)?{_MONEY_AMOUNT}\b[^.!?\n]{{0,40}}?"
+    r"\b(?:when|if|once)\s+(?:you|they|your)\b"
     rf"|\bwin\b[^.!?\n]{{0,20}}?(?:{_MONEY_AMOUNT}|holiday|prize|iphone|ipad|car)\b"
 )
 # Deferred payment is itself a credit offer, so it counts in any sentence.
@@ -260,7 +355,7 @@ _TYPICAL_APR = r"\btypical\b"
 # is a promotional period, and "no interest" is too loose to show a 0% APR.
 _INTEREST_FREE = (
     r"\b(?:interest[- ]free|0\s*%\s*interest)\s+"
-    r"(?:credit|finance|loans?|instalments?|payment plans?|repayment plans?)\b"
+    r"(?:credit|finance|loans?|instalments?|payments?|payment plans?|repayment plans?)\b"
 )
 
 
@@ -296,7 +391,7 @@ def apr_required_without_rate(text: str) -> str | None:
 # "APR" ("19.9% variable APR") is allowed. This is a warning.
 _SPACE = r"[ \t]"
 _APR_WORD_FIRST = (
-    rf"\b{_APR}(?:{_SPACE}*(?:{_APR_WORD}|of|is|from|just|only|up to|at|[:\-–]))*{_SPACE}*"
+    rf"\b{_APR}(?:{_SPACE}*(?:{_APR_WORD}|of|is|from|just|only|up to|at|[:\-–,]))*{_SPACE}*"
     rf"\d+(?:\.\d+)?{_SPACE}*(?:%|per{_SPACE}?cent\b)"
 )
 _SPELLED_PERCENT_APR = rf"\b\d+(?:\.\d+)?\s*per\s?cent\s*(?:{_APR_WORD}\s*){{0,2}}{_APR}"
@@ -394,12 +489,15 @@ def apr_not_labelled_variable(text: str) -> str | None:
 _NUMBER_WORD = r"(?:one|two|three|four|five|ten|fifteen|twenty|thirty|sixty|a few|a couple of)"
 _QUICK_TIME = (
     r"(?:with)?in\s+(?:(?:as little as|as few as|just|only|under|less than)\s+)?"
-    rf"(?:seconds|minutes|an hour|(?:\d+|{_NUMBER_WORD})\s*(?:seconds?|minutes?|mins?|hours?))\b"
+    r"(?:seconds|minutes|an hour|the hour"
+    rf"|(?:\d+|{_NUMBER_WORD})\s*(?:seconds?|minutes?|mins?|hours?))\b"
 )
 _SPEED_CLAIM = (
     r"\b(?:instant|immediate|same[- ]day|on[- ]the[- ]spot)[- ]+"
     r"(?:decisions?|approvals?|loans?|cash|credit|payouts?|funds|money|lending"
     r"|decisions? in principle)\b"
+    # "instant credit score check" is about the score, not the credit
+    r"(?!\s+(?:scores?|checks?|reports?|ratings?|files?|history|searches?)\b)"
     r"|\b(?:approved|accepted|decided|paid out)\s+instantly\b"
     r"|\binstantly\s+(?:approved|accepted|decided)\b"
     rf"|\b(?:decisions?|decisions? in principle|approvals?|approved|accepted|decided)\b"
@@ -485,6 +583,14 @@ def guaranteed_credit(text: str) -> str | None:
 
 _BENEFIT = (
     r"\b(earn|returns?|grow your (money|savings|wealth)|profits?|gains?)\b"
+    r"|\b(?:your|my) (?:money|savings|wealth|pot|investments?|pension) (?:grow|grows|growing)\b"
+    r"|\bgrow(?:s|ing)? (?:your|my) (?:money|savings|wealth|pot|investments?|pension)\b"
+    # "the fund pays 5%", not "pay 0.45% a year in fees"
+    r"|\b(?:pays|paying|yields?|yielding)\s+"
+    r"(?:(?:up to|around|over|about|a fixed|a guaranteed|an?)\s+)?"
+    r"\d+(?:\.\d+)?\s*%(?!\s+(?:commission|fees?|charges?|to)\b)"
+    # "fixed income" is an asset class and "monthly income statements" are paperwork
+    r"|\b(?:a regular|regular|passive|an?) income\b(?!\s+(?:statements?|tax|support)\b)"
     r"|\bup to \d+(\.\d+)?\s*%"
 )
 # Only phrasing that warns of risk. Bare "lose money" is excluded because it also
@@ -547,6 +653,7 @@ _PAST_PERFORMANCE = (
     r"|\b(?:\d+[- ]?(?:year|yr|month)s?|cumulative|annuali[sz]ed|discrete(?: annual)?)\s+"
     rf"(?:performance|returns?)\b[^.!?\n]{{0,30}}?{_NUMBER_PCT}"
     rf"|{_NUMBER_PCT}\s+(?:annuali[sz]ed|cumulative|average annual)\s+returns?\b"
+    rf"|\b(?:19|20)\d\d\s+(?:performance|returns?)\s*:?\s*[+-]?\d+(?:\.\d+)?\s*%"
 )
 # "Past performance is not (necessarily) a (reliable) guide...", "...does not guarantee...",
 # "...should not be seen as an indicator...". The denial has to apply to the guide
@@ -574,6 +681,7 @@ _ABSOLUTE_CLAIM = (
     r"(?:100%\s+)?(?:guaranteed|safe)\b"
     r"|\b100%\s+safe\b|\brisk[- ]free\b|\b(?:no|zero) risk\b(?![- ]free)"
     r"|\bcan'?t lose\b|\bcan\s?not lose\b|\b(?:you'?ll|you will|you)\s+never lose\b"
+    r"|\brisk nothing\b|\bnothing to lose\b(?!\s+(?:by|but|from|in)\b)"
 )
 # Words that start a new clause after a comma: "we don't offer advice, and our fund…".
 _NEW_CLAUSE = (
@@ -695,7 +803,8 @@ _CRYPTO_INCENTIVE = (
     # "20% off trading fees for your first 3 months", "trade over £5,000 to unlock lower
     # fees". Lower fees for everyone, or a plain fee schedule, are not matched.
     r"|\b(?:\d+%\s+off|discount(?:ed)? on|reduced|lower|zero|no|0%|free)\s+(?:trading\s+)?"
-    r"(?:fees?|trading|commission)\s+(?:for (?:your |the )?(?:first|next|\d)|on your first)"
+    r"(?:fees?|trading|commission)\b[^.!?:;\n]{0,25}?\b"
+    r"(?:for (?:your |the )?(?:first|next|\d)|on your first)"
     r"|\b(?:fee-free|commission-free) trading for (?:your |the )?(?:first|next|\d)"
     rf"|\b(?:trade|invest|deposit|buy)\s+(?:more|over\s+{_MONEY}|{_MONEY}\+?)[^.!?\n]{{0,40}}?"
     r"\b(?:lower|reduced|discount(?:ed)?|cheaper)\s+(?:trading\s+)?fees?\b"

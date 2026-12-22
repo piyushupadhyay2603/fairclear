@@ -50,6 +50,8 @@ Each rule cites the Handbook by reference and links to it. **The rule pack does 
 
 [`corpus/promotions.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/promotions.yaml) holds 27 made-up promotions across credit, investments and crypto, written for fairclear (no real firm's copy). Each is labelled with the rules a careful reviewer would expect to fire, and the test suite checks fairclear against them. Today fairclear agrees on 25 of 27. The 2 known gaps are both false alarms: a warning about other firms' "guaranteed approval" ads, and the finance term "risk-free rate".
 
+[`tests/data/stress.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/tests/data/stress.yaml) is a larger stress set: over 200 cases written to break the rules (standard wording, patterns from published FCA and ASA cases, denials, keywords used in another sense, numbers, formatting), checked in both directions for every automatic rule. The tests also run each case through rewordings that must not change the answer (capitals, curly quotes, non-breaking spaces, line endings), try odd inputs, and check that long inputs can't make the patterns hang. Known gaps are marked in the file.
+
 ## Known limitations
 
 The automatic checks match patterns in text. They don't understand it. They will miss some problems and flag some copy that is fine, for example:

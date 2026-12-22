@@ -1,0 +1,389 @@
+# Stress test data for fairclear's detector rules.
+#
+# Every promotion here was written for fairclear. Where a case is based on a
+# published pattern, `src` names the publication (see SOURCES below), but the
+# wording is our own: no real firm's copy and no FCA Handbook text.
+#
+# Each case checks ONE rule:
+#   rule:     the rule id
+#   expect:   fire (the rule should flag it) or clear (it should not)
+#   cat:      canonical   standard real-world wording
+#             web         a pattern from a published FCA or ASA case
+#             negation    denial, rhetoric, questions
+#             homonym     the keyword used in another sense
+#             boundary    numbers and limits (0%, 100%, decimals, units)
+#             hygiene     case, quotes, dashes, spacing, line breaks
+#             adversarial wording built to slip past or wrongly trip the rule
+#             crossrule   content for one rule that shouldn't trip another
+#   regime:   optional; defaults to the rule's first regime
+#   skip_variants: optional; rewordings that don't apply. In all-caps copy a line
+#             ending "APR" followed by "VARIABLE ..." can't be told from a wrapped label.
+#   gap:      optional; a known gap. The test expects it to FAIL (strict xfail),
+#             so fixing it shows up and the gap can be removed.
+#
+# Full ads (`ads:`) list every detector rule that should fire, exactly.
+#
+# SOURCES
+#   fca-q22-4  FCA financial promotions quarterly data 2022 Q4
+#              https://www.fca.org.uk/data/financial-promotions-quarterly-data-2022-q4
+#   fca-q23-1  FCA financial promotions quarterly data 2023 Q1
+#              https://www.fca.org.uk/data/financial-promotions-quarterly-data-2023-q1
+#   fca-q23-4  FCA financial promotions quarterly data 2023 Q4
+#              https://www.fca.org.uk/data/financial-promotions-quarterly-data-2023-q4
+#   fca-q24-1  FCA financial promotions quarterly data 2024 Q1
+#              https://www.fca.org.uk/data/financial-promotions-quarterly-data-2024-q1
+#   fg24-1     FCA FG24/1 financial promotions on social media
+#              https://www.fca.org.uk/publication/finalised-guidance/fg24-1.pdf
+#   fg23-3     FCA FG23/3 cryptoasset financial promotions
+#              https://www.fca.org.uk/publication/finalised-guidance/fg23-3.pdf
+#   asa-crypto ASA crypto rulings (cashback, "risk nothing", free crypto with food)
+#              https://www.asa.org.uk/advice-online/financial-products-and-services-cryptoassets.html
+#   asa-loans  ASA short-term loan guidance and rulings (speed, "from £x a week")
+#              https://www.asa.org.uk/advice-online/financial-products-and-service-short-term-and-payday-loans.html
+#   msm-rate   "guaranteed rate" (rate guaranteed once accepted) vs guaranteed approval
+#              https://www.moneysupermarket.com/news/how-will-i-know-if-i-will-get-the-advertised-offer-for-a-credit-card-or-loan
+
+cases:
+
+# ---------------------------------------------------------------- credit ----
+
+# rate-without-representative-example (CONC 3.5.5R)
+- {id: rre-01, rule: rate-without-representative-example, expect: fire, cat: canonical, text: "Personal loans at 6.9% APR. Apply online today."}
+- {id: rre-02, rule: rate-without-representative-example, expect: fire, cat: web, src: fca-q24-1, text: "Borrow £3,000 and pay just £89 a month."}
+- {id: rre-03, rule: rate-without-representative-example, expect: fire, cat: canonical, text: "Car finance from £149 per month."}
+- {id: rre-04, rule: rate-without-representative-example, expect: fire, cat: canonical, text: "Fixed interest rate of 9.9% a year on all our loans."}
+- {id: rre-05, rule: rate-without-representative-example, expect: fire, cat: canonical, text: "Loans from 3.1%."}
+- {id: rre-06, rule: rate-without-representative-example, expect: fire, cat: web, src: asa-loans, text: "Drive away today. Finance from just £25 a week."}
+- {id: rre-07, rule: rate-without-representative-example, expect: fire, cat: canonical, text: "Our loan arrangement fee is only £195."}
+- {id: rre-08, rule: rate-without-representative-example, expect: fire, cat: hygiene, text: "LOANS FROM 3.1% APR — APPLY NOW"}
+- {id: rre-09, rule: rate-without-representative-example, expect: fire, cat: boundary, text: "Borrow at 0.5% interest a month on our credit line."}
+- {id: rre-10, rule: rate-without-representative-example, expect: fire, cat: adversarial, text: "Monthly repayments of £92.18 on a £1,000 loan. Example terms apply."}
+- {id: rre-11, rule: rate-without-representative-example, expect: clear, cat: canonical, text: "Representative example: borrow £5,000 over 36 months at a fixed rate of 9.9% a year. Representative 9.9% APR. 36 monthly repayments of £160.60. Total amount payable £5,781.60."}
+- {id: rre-12, rule: rate-without-representative-example, expect: clear, cat: hygiene, text: "REPRESENTATIVE EXAMPLE: Borrow £1,000 over 12 months at 19.9% a year (fixed). Representative 19.9% APR. Monthly repayment £92.18. Total payable £1,106.16."}
+- {id: rre-13, rule: rate-without-representative-example, expect: clear, cat: canonical, text: "Loans from £1,000 to £25,000 over 1 to 7 years."}
+- {id: rre-14, rule: rate-without-representative-example, expect: clear, cat: canonical, text: "Our interest rates are some of the most competitive around."}
+- {id: rre-15, rule: rate-without-representative-example, expect: clear, cat: homonym, text: "Earn 4.5% interest on your savings with our easy access account."}
+- {id: rre-16, rule: rate-without-representative-example, expect: clear, cat: homonym, text: "Get 1% cashback on everything you spend with our debit card."}
+- {id: rre-17, rule: rate-without-representative-example, expect: clear, cat: homonym, text: "Over 95% of customers rate our loans service as excellent."}
+- {id: rre-18, rule: rate-without-representative-example, expect: clear, cat: canonical, text: "Apply in five minutes and borrow up to £10,000."}
+- {id: rre-19, rule: rate-without-representative-example, expect: clear, cat: hygiene, text: "Representative\nexample: borrow £2,000 over 24 months at 12.9% a year fixed. Representative 12.9% APR. 24 monthly repayments of £94.26. Total amount payable £2,262.24."}
+
+# zero-rate-without-representative-example (CONC 3.5.3R, 3.5.5R)
+- {id: zre-01, rule: zero-rate-without-representative-example, expect: fire, cat: canonical, text: "0% interest for 24 months on all sofas."}
+- {id: zre-02, rule: zero-rate-without-representative-example, expect: fire, cat: canonical, text: "Pay 0% on balance transfers for 20 months."}
+- {id: zre-03, rule: zero-rate-without-representative-example, expect: fire, cat: canonical, text: "0% finance available on every bike in store."}
+- {id: zre-04, rule: zero-rate-without-representative-example, expect: fire, cat: boundary, text: "0.0% APR for the first 6 months on purchases."}
+- {id: zre-05, rule: zero-rate-without-representative-example, expect: fire, cat: hygiene, text: "0 % interest on new kitchens for 12 months."}
+- {id: zre-06, rule: zero-rate-without-representative-example, expect: fire, cat: canonical, text: "Zero per cent interest on purchases for 18 months with our credit card."}
+- {id: zre-07, rule: zero-rate-without-representative-example, expect: clear, cat: canonical, text: "Representative example: purchase rate 0% for 18 months, then 24.9% a year (variable). Assumed credit limit £1,200. Representative 24.9% APR (variable)."}
+- {id: zre-08, rule: zero-rate-without-representative-example, expect: clear, cat: homonym, text: "100% of applications are reviewed by a real person."}
+- {id: zre-09, rule: zero-rate-without-representative-example, expect: clear, cat: homonym, text: "We had 0 complaints about our loans last year."}
+- {id: zre-10, rule: zero-rate-without-representative-example, expect: clear, cat: boundary, text: "Credit cards with 10% off your first purchase in store."}
+
+# apr-not-labelled-representative (CONC 3.5.9R(3))
+- {id: anr-01, rule: apr-not-labelled-representative, expect: fire, cat: canonical, text: "Loans at 9.9% APR."}
+- {id: anr-02, rule: apr-not-labelled-representative, expect: fire, cat: canonical, text: "Only 3.9% APR on new cars this month."}
+- {id: anr-03, rule: apr-not-labelled-representative, expect: fire, cat: canonical, text: "Credit card with 19.9% APR (variable)."}
+- {id: anr-04, rule: apr-not-labelled-representative, expect: fire, cat: adversarial, text: "Typical 29.9% APR on our store card."}
+- {id: anr-05, rule: apr-not-labelled-representative, expect: fire, cat: hygiene, text: "Store card: 29.9% A.P.R."}
+- {id: anr-06, rule: apr-not-labelled-representative, expect: fire, cat: adversarial, text: "Representative example available online. Loans at 12.9% APR."}
+- {id: anr-07, rule: apr-not-labelled-representative, expect: clear, cat: canonical, text: "Representative 29.9% APR."}
+- {id: anr-08, rule: apr-not-labelled-representative, expect: clear, cat: canonical, text: "29.9% APR representative."}
+- {id: anr-09, rule: apr-not-labelled-representative, expect: clear, cat: canonical, text: "Rep. 29.9% APR."}
+- {id: anr-10, rule: apr-not-labelled-representative, expect: clear, cat: canonical, text: "29.9% APR (representative)."}
+- {id: anr-11, rule: apr-not-labelled-representative, expect: clear, cat: hygiene, text: "Representative\n29.9% APR"}
+- {id: anr-12, rule: apr-not-labelled-representative, expect: clear, cat: canonical, text: "Representative 19.9% APR (variable)."}
+- {id: anr-13, rule: apr-not-labelled-representative, expect: clear, cat: homonym, text: "Our April sale is on now. Spread the cost with us."}
+
+# apr-required-without-rate (CONC 3.5.7R)
+- {id: arw-01, rule: apr-required-without-rate, expect: fire, cat: canonical, text: "Bad credit? No problem. Apply for a loan today."}
+- {id: arw-02, rule: apr-required-without-rate, expect: fire, cat: canonical, text: "CCJs and defaults considered for our personal loans."}
+- {id: arw-03, rule: apr-required-without-rate, expect: fire, cat: web, src: fca-q22-4, text: "Get a £50 voucher when you take out a loan through us."}
+- {id: arw-04, rule: apr-required-without-rate, expect: fire, cat: canonical, text: "Our loans are cheaper than your bank's overdraft."}
+- {id: arw-05, rule: apr-required-without-rate, expect: fire, cat: canonical, text: "Free gift with every car finance deal this weekend."}
+- {id: arw-06, rule: apr-required-without-rate, expect: fire, cat: canonical, text: "Take a 3 month payment holiday when you borrow with us."}
+- {id: arw-07, rule: apr-required-without-rate, expect: fire, cat: canonical, text: "Loans for people who have been refused elsewhere."}
+- {id: arw-08, rule: apr-required-without-rate, expect: fire, cat: canonical, text: "Refer a friend and get £25 when they take out a loan."}
+- {id: arw-09, rule: apr-required-without-rate, expect: fire, cat: adversarial, text: "Poor credit history? Our lenders can still help you borrow."}
+- {id: arw-10, rule: apr-required-without-rate, expect: fire, cat: crossrule, text: "Typical 29.9% APR. Bad credit welcome on all loans."}
+- {id: arw-11, rule: apr-required-without-rate, expect: clear, cat: canonical, text: "Bad credit considered. Representative 49.9% APR."}
+- {id: arw-12, rule: apr-required-without-rate, expect: clear, cat: canonical, text: "Our loans are cheaper than most high street banks. Representative 9.9% APR."}
+- {id: arw-13, rule: apr-required-without-rate, expect: clear, cat: canonical, text: "Interest-free credit on all sofas, plus free delivery."}
+- {id: arw-14, rule: apr-required-without-rate, expect: clear, cat: canonical, text: "Get £200 when you switch your current account to us."}
+- {id: arw-15, rule: apr-required-without-rate, expect: clear, cat: homonym, text: "Our free guide explains how to build your credit score."}
+- {id: arw-16, rule: apr-required-without-rate, expect: clear, cat: negation, text: "We don't offer gifts or cashback on our loans."}
+- {id: arw-17, rule: apr-required-without-rate, expect: clear, cat: canonical, text: "Borrow from £1,000 to £15,000. All applications are subject to status."}
+
+# apr-not-shown-as-percent-apr (CONC 3.5.9R(1))
+- {id: pct-01, rule: apr-not-shown-as-percent-apr, expect: fire, cat: canonical, text: "Loans at APR 9.9% representative."}
+- {id: pct-02, rule: apr-not-shown-as-percent-apr, expect: fire, cat: canonical, text: "Representative APR of 9.9%."}
+- {id: pct-03, rule: apr-not-shown-as-percent-apr, expect: fire, cat: canonical, text: "29.9 per cent APR representative."}
+- {id: pct-04, rule: apr-not-shown-as-percent-apr, expect: fire, cat: hygiene, text: "REPRESENTATIVE APR: 34.9%"}
+- {id: pct-05, rule: apr-not-shown-as-percent-apr, expect: fire, cat: adversarial, text: "The representative APR, 29.9%, is fixed for the whole term."}
+- {id: pct-06, rule: apr-not-shown-as-percent-apr, expect: fire, cat: hygiene, text: "Representative APR – 19.9%"}
+- {id: pct-07, rule: apr-not-shown-as-percent-apr, expect: clear, cat: canonical, text: "Representative 29.9% APR."}
+- {id: pct-08, rule: apr-not-shown-as-percent-apr, expect: clear, cat: hygiene, text: "Representative 9.9%APR."}
+- {id: pct-09, rule: apr-not-shown-as-percent-apr, expect: clear, cat: hygiene, text: "Representative 9.9 % APR."}
+- {id: pct-10, rule: apr-not-shown-as-percent-apr, expect: clear, cat: canonical, text: "19.9% APR representative (variable). 3% balance transfer fee."}
+- {id: pct-11, rule: apr-not-shown-as-percent-apr, expect: clear, cat: homonym, text: "APRIL 2027: our new loans launch with rates from 5%."}
+- {id: pct-12, rule: apr-not-shown-as-percent-apr, expect: clear, cat: adversarial, text: "Representative 29.9% APR\n5% cashback on your first purchase."}
+- {id: pct-13, rule: apr-not-shown-as-percent-apr, expect: clear, cat: canonical, text: "What is an APR? It shows the yearly cost of borrowing, including fees."}
+
+# apr-not-labelled-variable (CONC 3.5.9R(2))
+- {id: var-01, rule: apr-not-labelled-variable, expect: fire, cat: canonical, text: "Our card has a variable rate. Representative 24.9% APR."}
+- {id: var-02, rule: apr-not-labelled-variable, expect: fire, cat: canonical, text: "Representative 7.9% APR. Rates may go up or down."}
+- {id: var-03, rule: apr-not-labelled-variable, expect: fire, cat: canonical, text: "Representative 5.9% APR. This loan tracks the Bank of England base rate."}
+- {id: var-04, rule: apr-not-labelled-variable, expect: fire, cat: hygiene, text: "REPRESENTATIVE 24.9% APR. OUR RATES ARE VARIABLE."}
+- {id: var-05, rule: apr-not-labelled-variable, expect: fire, cat: adversarial, text: "Variable rate card.\nRepresentative 24.9% APR\nApply today."}
+- {id: var-06, rule: apr-not-labelled-variable, expect: clear, cat: canonical, text: "Representative 24.9% APR (variable)."}
+- {id: var-07, rule: apr-not-labelled-variable, expect: clear, cat: canonical, text: "Our rates are variable. Representative 24.9% APR (variable)."}
+- {id: var-08, rule: apr-not-labelled-variable, expect: clear, cat: canonical, text: "Representative 19.9% APR. The rate you're offered may vary depending on your circumstances."}
+- {id: var-09, rule: apr-not-labelled-variable, expect: clear, cat: negation, text: "Fixed rate, so it won't change. Representative 6.4% APR."}
+- {id: var-10, rule: apr-not-labelled-variable, expect: clear, cat: homonym, text: "Representative 6.4% APR. Variable repayment dates to suit your payday."}
+- {id: var-11, rule: apr-not-labelled-variable, expect: clear, cat: negation, text: "Worried rates could rise? Ours is fixed. Representative 6.4% APR."}
+
+# apr-missing-with-speed-claim (CONC 3.5.7R(1)(c), 3.5.8G(4))
+- {id: spd-01, rule: apr-missing-with-speed-claim, expect: fire, cat: canonical, text: "Instant decision on personal loans."}
+- {id: spd-02, rule: apr-missing-with-speed-claim, expect: fire, cat: web, src: asa-loans, text: "Payday loans: cash in your bank within 15 minutes."}
+- {id: spd-03, rule: apr-missing-with-speed-claim, expect: fire, cat: web, src: fca-q23-1, text: "Get your loan funds the same day you apply."}
+- {id: spd-04, rule: apr-missing-with-speed-claim, expect: fire, cat: hygiene, text: "Loans: cash in 15 mins!"}
+- {id: spd-05, rule: apr-missing-with-speed-claim, expect: fire, cat: canonical, text: "Funds in your account in under 10 minutes with our short-term loans."}
+- {id: spd-06, rule: apr-missing-with-speed-claim, expect: fire, cat: hygiene, text: "INSTANT DECISION. BORROW £100 TO £1,000."}
+- {id: spd-07, rule: apr-missing-with-speed-claim, expect: clear, cat: canonical, text: "Instant decision on personal loans. Representative 19.9% APR."}
+- {id: spd-08, rule: apr-missing-with-speed-claim, expect: clear, cat: homonym, text: "Open an instant access savings account today."}
+- {id: spd-09, rule: apr-missing-with-speed-claim, expect: clear, cat: homonym, text: "Check your credit score instantly, for free."}
+- {id: spd-10, rule: apr-missing-with-speed-claim, expect: clear, cat: homonym, text: "Same-day dispatch on all orders paid on finance. Representative 19.9% APR."}
+- {id: spd-11, rule: apr-missing-with-speed-claim, expect: clear, cat: canonical, text: "A decision in principle won't affect your credit score."}
+- {id: spd-12, rule: apr-missing-with-speed-claim, expect: clear, cat: negation, text: "We never promise instant decisions on loans."}
+- {id: spd-13, rule: apr-missing-with-speed-claim, expect: clear, cat: homonym, text: "Instant credit score check, no impact on your file."}
+
+# guaranteed-credit (CONC 3.3.3R(1))
+- {id: gc-01, rule: guaranteed-credit, expect: fire, cat: canonical, text: "Guaranteed approval on all loans."}
+- {id: gc-02, rule: guaranteed-credit, expect: fire, cat: canonical, text: "Everyone accepted, whatever your credit history!"}
+- {id: gc-03, rule: guaranteed-credit, expect: fire, cat: canonical, text: "No credit check loans up to £1,000."}
+- {id: gc-04, rule: guaranteed-credit, expect: fire, cat: canonical, text: "100% acceptance rate on our car finance."}
+- {id: gc-05, rule: guaranteed-credit, expect: fire, cat: hygiene, text: "GUARANTEED LOANS FOR BAD CREDIT"}
+- {id: gc-06, rule: guaranteed-credit, expect: fire, cat: adversarial, text: "Approval is guaranteed - whatever your circumstances."}
+- {id: gc-07, rule: guaranteed-credit, expect: fire, cat: canonical, text: "No credit checks needed."}
+- {id: gc-08, rule: guaranteed-credit, expect: clear, cat: web, src: msm-rate, text: "Guaranteed rate: if you're accepted, the rate you see is the rate you get."}
+- {id: gc-09, rule: guaranteed-credit, expect: clear, cat: canonical, text: "All applications considered. Credit is subject to status."}
+- {id: gc-10, rule: guaranteed-credit, expect: clear, cat: canonical, text: "No credit check to see your eligibility. A full check is made if you apply."}
+- {id: gc-11, rule: guaranteed-credit, expect: clear, cat: negation, text: "Not everyone will be accepted for a loan."}
+- {id: gc-12, rule: guaranteed-credit, expect: clear, cat: negation, text: "We can't guarantee approval for every application."}
+- {id: gc-13, rule: guaranteed-credit, expect: clear, cat: negation, gap: "rhetoric about others' claims (README known limitation)", text: "Don't fall for ads promising guaranteed approval."}
+- {id: gc-14, rule: guaranteed-credit, expect: clear, cat: homonym, text: "Guaranteed delivery by Friday on finance orders."}
+
+# --------------------------------------------------------- investment ----
+
+# benefit-without-risk (COBS 4.5.2R(2), COBS 4.5A.3R(2)(b))
+- {id: bwr-01, rule: benefit-without-risk, expect: fire, cat: canonical, text: "Grow your wealth with our stocks and shares ISA. Returns of up to 8% a year."}
+- {id: bwr-02, rule: benefit-without-risk, expect: fire, cat: canonical, text: "Earn 7% a year from our property bond."}
+- {id: bwr-03, rule: benefit-without-risk, expect: fire, cat: canonical, text: "Watch your money grow with our managed portfolios."}
+- {id: bwr-04, rule: benefit-without-risk, expect: fire, cat: web, src: fg24-1, text: "Peer-to-peer lending: earn up to 6% on your money."}
+- {id: bwr-05, rule: benefit-without-risk, expect: fire, cat: hygiene, text: "HIGH RETURNS. LOW FEES. INVEST TODAY."}
+- {id: bwr-06, rule: benefit-without-risk, expect: fire, cat: web, src: fg23-3, regime: crypto, text: "Earn 5% a year on your Bitcoin with our staking service."}
+- {id: bwr-07, rule: benefit-without-risk, expect: clear, cat: canonical, text: "Grow your wealth with our ISA. Capital at risk. The value of investments can fall as well as rise and you may get back less than you invest."}
+- {id: bwr-08, rule: benefit-without-risk, expect: clear, cat: canonical, text: "Aim for long-term growth. Investments can go down as well as up."}
+- {id: bwr-09, rule: benefit-without-risk, expect: clear, cat: homonym, gap: "keyword in another sense (README known limitation)", text: "Our return policy gives you 30 days to change your mind."}
+- {id: bwr-10, rule: benefit-without-risk, expect: clear, cat: homonym, text: "Our growth team is hiring in Manchester."}
+- {id: bwr-11, rule: benefit-without-risk, expect: clear, cat: canonical, text: "Read our guide to pensions and how they work."}
+- {id: bwr-12, rule: benefit-without-risk, expect: clear, cat: hygiene, text: "Earn up to 8% a year. CAPITAL AT RISK."}
+
+# past-performance-without-warning (COBS 4.6.2R(4), COBS 4.5A.10R(4))
+- {id: ppw-01, rule: past-performance-without-warning, expect: fire, cat: canonical, text: "Our fund returned 12% last year."}
+- {id: ppw-02, rule: past-performance-without-warning, expect: fire, cat: canonical, text: "Up 45% over the last 5 years."}
+- {id: ppw-03, rule: past-performance-without-warning, expect: fire, cat: canonical, text: "The portfolio has averaged 9% a year since 2015."}
+- {id: ppw-04, rule: past-performance-without-warning, expect: fire, cat: hygiene, text: "2025 performance: +18.2%"}
+- {id: ppw-05, rule: past-performance-without-warning, expect: fire, cat: adversarial, text: "Our fund returned 12% last year. Past performance is a reliable indicator of future results."}
+- {id: ppw-06, rule: past-performance-without-warning, expect: fire, cat: canonical, text: "Our global fund grew by 23% in 2025."}
+- {id: ppw-07, rule: past-performance-without-warning, expect: clear, cat: canonical, text: "Our fund returned 12% last year. Past performance is not a reliable indicator of future results."}
+- {id: ppw-08, rule: past-performance-without-warning, expect: clear, cat: canonical, text: "Up 45% over 5 years. Past performance is not a guide to future returns."}
+- {id: ppw-09, rule: past-performance-without-warning, expect: clear, cat: canonical, text: "Our fund launched in 2019 and invests in UK companies."}
+- {id: ppw-10, rule: past-performance-without-warning, expect: clear, cat: boundary, text: "We aim to return 6% a year over the long term. Capital at risk."}
+- {id: ppw-11, rule: past-performance-without-warning, expect: clear, cat: hygiene, text: "Returned 12% in 2025. PAST PERFORMANCE IS NOT A RELIABLE INDICATOR OF FUTURE RESULTS."}
+
+# absolute-safety-claim (COBS 4.2.1R)
+- {id: asc-01, rule: absolute-safety-claim, expect: fire, cat: canonical, text: "Guaranteed returns of 10% a year."}
+- {id: asc-02, rule: absolute-safety-claim, expect: fire, cat: canonical, text: "A risk-free way to grow your savings."}
+- {id: asc-03, rule: absolute-safety-claim, expect: fire, cat: canonical, text: "Zero risk investing for everyone."}
+- {id: asc-04, rule: absolute-safety-claim, expect: fire, cat: web, src: asa-crypto, regime: crypto, text: "Try Bitcoin and risk nothing."}
+- {id: asc-05, rule: absolute-safety-claim, expect: fire, cat: hygiene, text: "RISK FREE RETURNS ON YOUR CASH"}
+- {id: asc-06, rule: absolute-safety-claim, expect: fire, cat: adversarial, text: "You can't lose with our property bond."}
+- {id: asc-07, rule: absolute-safety-claim, expect: clear, cat: negation, text: "This is not a risk-free investment."}
+- {id: asc-08, rule: absolute-safety-claim, expect: clear, cat: negation, text: "There's no such thing as a risk-free investment."}
+- {id: asc-09, rule: absolute-safety-claim, expect: clear, cat: canonical, text: "Your capital is at risk."}
+- {id: asc-10, rule: absolute-safety-claim, expect: clear, cat: homonym, text: "We guarantee to answer your call within 2 minutes."}
+- {id: asc-11, rule: absolute-safety-claim, expect: clear, cat: negation, text: "Unlike savings, investments are not guaranteed."}
+- {id: asc-12, rule: absolute-safety-claim, expect: clear, cat: homonym, gap: "finance term (README known limitation)", text: "We compare the fund's return with the risk-free rate."}
+
+# ------------------------------------------------------------- crypto ----
+
+# crypto-missing-risk-warning (COBS 4.12A)
+- {id: cmw-01, rule: crypto-missing-risk-warning, expect: fire, cat: canonical, text: "Buy Bitcoin with zero fees today."}
+- {id: cmw-02, rule: crypto-missing-risk-warning, expect: fire, cat: canonical, text: "Trade Ethereum and Solana 24/7 in our app."}
+- {id: cmw-03, rule: crypto-missing-risk-warning, expect: fire, cat: adversarial, text: "Crypto is risky, so invest carefully. Buy BTC now."}
+- {id: cmw-04, rule: crypto-missing-risk-warning, expect: fire, cat: web, src: fg24-1, text: "Buy Bitcoin in seconds. Don't invest unless you're prepared to lose... see more"}
+- {id: cmw-05, rule: crypto-missing-risk-warning, expect: fire, cat: adversarial, text: "Only invest what you can afford to lose. Buy Ethereum today."}
+- {id: cmw-06, rule: crypto-missing-risk-warning, expect: fire, cat: negation, text: "Buy Bitcoin. Invest unless you're prepared to lose all the money you invest."}
+- {id: cmw-07, rule: crypto-missing-risk-warning, expect: clear, cat: canonical, text: "Buy Bitcoin today. Don't invest unless you're prepared to lose all the money you invest. This is a high-risk investment and you should not expect to be protected if something goes wrong. Take 2 mins to learn more."}
+- {id: cmw-08, rule: crypto-missing-risk-warning, expect: clear, cat: hygiene, text: "Buy Bitcoin today. Don’t invest unless you’re prepared to lose all the money you invest. This is a high-risk investment."}
+- {id: cmw-09, rule: crypto-missing-risk-warning, expect: clear, cat: hygiene, text: "BUY BITCOIN TODAY. DON'T INVEST UNLESS YOU'RE PREPARED TO LOSE ALL THE MONEY YOU INVEST."}
+- {id: cmw-10, rule: crypto-missing-risk-warning, expect: clear, cat: hygiene, text: "Buy Bitcoin today.\nDon't invest unless you're prepared\nto lose all the money you invest."}
+- {id: cmw-11, rule: crypto-missing-risk-warning, expect: clear, cat: canonical, text: "Our blog: what is a blockchain, and how does it work?"}
+
+# crypto-incentive (COBS 4.12A)
+- {id: cin-01, rule: crypto-incentive, expect: fire, cat: canonical, text: "Get £10 in free Bitcoin when you sign up."}
+- {id: cin-02, rule: crypto-incentive, expect: fire, cat: canonical, text: "Refer a friend and you both get £20 in crypto."}
+- {id: cin-03, rule: crypto-incentive, expect: fire, cat: canonical, text: "Deposit £100 and get a 10% bonus to trade crypto."}
+- {id: cin-04, rule: crypto-incentive, expect: fire, cat: web, src: asa-crypto, text: "Get cashback in Bitcoin on every trade you make."}
+- {id: cin-05, rule: crypto-incentive, expect: fire, cat: canonical, text: "Zero trading fees on Ethereum for your first 30 days."}
+- {id: cin-06, rule: crypto-incentive, expect: fire, cat: web, src: asa-crypto, text: "Free Bitcoin with every large pizza this week."}
+- {id: cin-07, rule: crypto-incentive, expect: fire, cat: hygiene, text: "SIGN-UP BONUS: £25 OF FREE BTC"}
+- {id: cin-08, rule: crypto-incentive, expect: clear, cat: negation, text: "Buy Bitcoin with us. We don't offer sign-up bonuses or cashback."}
+- {id: cin-09, rule: crypto-incentive, expect: clear, cat: canonical, text: "Low trading fees on Bitcoin for all our customers."}
+- {id: cin-10, rule: crypto-incentive, expect: clear, cat: canonical, text: "Free price alerts and research tools for Bitcoin and Ethereum."}
+- {id: cin-11, rule: crypto-incentive, expect: clear, cat: canonical, text: "Moving your Bitcoin to us? We'll cover the network fee for the transfer."}
+
+# ---- variants added with the stress-test fixes ----
+# 1. repayment and fee amounts
+- {id: fx1-01, rule: rate-without-representative-example, expect: fire, cat: canonical, text: "New sofas on finance from £12.50 a week."}
+- {id: fx1-02, rule: rate-without-representative-example, expect: fire, cat: hygiene, text: "Laptops from £19.99pm on finance."}
+- {id: fx1-03, rule: rate-without-representative-example, expect: fire, cat: canonical, text: "Weekly repayments from just £15 on our loans."}
+- {id: fx1-04, rule: rate-without-representative-example, expect: fire, cat: canonical, text: "£95 broker fee payable on completion."}
+- {id: fx1-05, rule: rate-without-representative-example, expect: fire, cat: canonical, text: "Car finance from £199/month."}
+- {id: fx1-06, rule: rate-without-representative-example, expect: clear, cat: homonym, text: "Save £50 a month on your energy bills with our card."}
+- {id: fx1-07, rule: rate-without-representative-example, expect: clear, cat: canonical, text: "Borrow £3,000 to £25,000 for home improvements."}
+- {id: fx1-08, rule: rate-without-representative-example, expect: clear, cat: canonical, text: "Representative example: borrow £3,000 over 36 months at 9.9% a year fixed. Representative 9.9% APR. Monthly repayments of £96.17. Total amount payable £3,462.12."}
+- {id: fx1-09, rule: rate-without-representative-example, expect: clear, cat: crossrule, text: "Interest-free credit on beds, from £20 a month."}
+- {id: fx1-10, rule: rate-without-representative-example, expect: clear, cat: homonym, text: "Earn £10 a month in rewards with our credit card."}
+- {id: fx1-12, rule: rate-without-representative-example, expect: clear, cat: homonym, text: "Your car insurance is £45 a month. Get a free quote today."}
+- {id: fx1-13, rule: rate-without-representative-example, expect: clear, cat: homonym, text: "Rent from £950 pcm. Book a viewing now."}
+- {id: fx1-14, rule: rate-without-representative-example, expect: clear, cat: homonym, text: "Cover bills of £100 a month with a loan from us."}
+- {id: fx1-15, rule: rate-without-representative-example, expect: clear, cat: crossrule, text: "Pay in 3 interest-free payments of £33.33."}
+- {id: fx1-16, rule: rate-without-representative-example, expect: fire, cat: crossrule, text: "LOANS AT 9.9% INTEREST\nEARN REWARDS"}
+- {id: fx1-17, rule: rate-without-representative-example, expect: fire, cat: crossrule, text: "Borrow against your savings at 6%."}
+- {id: fx1-18, rule: rate-without-representative-example, expect: fire, cat: canonical, text: "Overdraft fees £5 a month."}
+- {id: fx1-19, rule: rate-without-representative-example, expect: clear, cat: homonym, text: "How do you rate us? 95% would rate the app 5 stars."}
+- {id: fx6-06, rule: benefit-without-risk, expect: clear, cat: homonym, text: "Pays 0.5% commission on trades placed through us."}
+- {id: fx6-07, rule: benefit-without-risk, expect: clear, cat: homonym, text: "Fixed income securities are listed on our platform. Monthly income statements are available online."}
+- {id: fx8-04, rule: absolute-safety-claim, expect: clear, cat: homonym, text: "Nothing to lose by reading our free guide to investing."}
+- {id: fx7-04, rule: crypto-incentive, expect: clear, cat: adversarial, text: "Free fees guides: for your first steps in crypto."}
+- {id: fx1-20, rule: rate-without-representative-example, expect: fire, cat: hygiene, text: "Get “fast cash” – repayments from £45 a month. Don’t miss out."}
+- {id: fx1-11, rule: rate-without-representative-example, expect: clear, cat: boundary, text: "No arrangement fee, no early repayment fee on our loans."}
+# 2. all-caps copy wrapped across lines
+- {id: fx2-01, rule: crypto-missing-risk-warning, expect: clear, cat: hygiene, text: "BUY ETHEREUM.\nDON'T INVEST UNLESS YOU'RE\nPREPARED TO LOSE ALL THE MONEY YOU INVEST."}
+- {id: fx2-02, rule: rate-without-representative-example, expect: clear, cat: hygiene, text: "REPRESENTATIVE\nEXAMPLE: BORROW £2,000 OVER 24 MONTHS AT 12.9% A YEAR FIXED. REPRESENTATIVE 12.9% APR. TOTAL AMOUNT PAYABLE £2,262.24."}
+- {id: fx2-03, rule: apr-not-labelled-variable, expect: fire, cat: adversarial, skip_variants: [upper], text: "Rates may change.\nRepresentative 19.9% APR\nVariable annual fee waived."}
+- {id: fx2-04, rule: apr-not-labelled-variable, expect: clear, cat: hygiene, text: "RATES MAY CHANGE.\nREPRESENTATIVE 19.9% APR\nVARIABLE"}
+# 3. "rate" as a verb, savings interest
+- {id: fx3-01, rule: rate-without-representative-example, expect: clear, cat: homonym, text: "9 out of 10 borrowers rate us 5 stars. 98% rate our service highly."}
+- {id: fx3-02, rule: rate-without-representative-example, expect: clear, cat: homonym, text: "Our cash ISA pays 4.1% AER interest."}
+- {id: fx3-03, rule: rate-without-representative-example, expect: fire, cat: crossrule, text: "Earn rewards on spending. Purchase rate 24.9% APR."}
+- {id: fx3-04, rule: rate-without-representative-example, expect: fire, cat: canonical, text: "Rates from 5.9% on loans over £7,500."}
+# 4. instant credit score
+- {id: fx4-01, rule: apr-missing-with-speed-claim, expect: clear, cat: homonym, text: "See your instant credit report for free before you apply for a loan."}
+- {id: fx4-02, rule: apr-missing-with-speed-claim, expect: fire, cat: canonical, text: "Instant credit for your new phone, decided at the till."}
+# 5. refer-a-friend for credit
+- {id: fx5-01, rule: apr-required-without-rate, expect: fire, cat: canonical, text: "Introduce a friend to our car finance and get £50."}
+- {id: fx5-02, rule: apr-required-without-rate, expect: fire, cat: canonical, text: "Earn £30 when your loan is approved."}
+- {id: fx5-03, rule: apr-required-without-rate, expect: clear, cat: negation, text: "We don't run refer a friend schemes on our loans."}
+- {id: fx5-04, rule: apr-required-without-rate, expect: clear, cat: canonical, text: "Refer a friend and get £25 when they take out a loan. Representative 19.9% APR."}
+# 6. benefit wording
+- {id: fx6-01, rule: benefit-without-risk, expect: fire, cat: canonical, text: "Let your pension grow with our managed funds."}
+- {id: fx6-02, rule: benefit-without-risk, expect: fire, cat: canonical, text: "Our income fund yields 6.2% a year."}
+- {id: fx6-03, rule: benefit-without-risk, expect: fire, cat: canonical, text: "Build a regular income from your investments."}
+- {id: fx6-04, rule: benefit-without-risk, expect: clear, cat: canonical, text: "Growing your pension can be simple. Capital at risk."}
+- {id: fx6-05, rule: benefit-without-risk, expect: clear, cat: homonym, text: "Pay 0.45% a year in platform fees. Read our guide to choosing funds."}
+# 7. crypto fee discounts
+- {id: fx7-01, rule: crypto-incentive, expect: fire, cat: canonical, text: "No fees on Bitcoin trades for the first 3 months."}
+- {id: fx7-02, rule: crypto-incentive, expect: fire, cat: canonical, text: "50% off trading fees on all coins for your first week."}
+- {id: fx7-03, rule: crypto-incentive, expect: clear, cat: canonical, text: "Trading fees on Bitcoin start at 0.5% for everyone."}
+# 8. "risk nothing"
+- {id: fx8-01, rule: absolute-safety-claim, expect: fire, cat: canonical, text: "Start investing today, you've got nothing to lose."}
+- {id: fx8-02, rule: absolute-safety-claim, expect: clear, cat: negation, text: "Never invest money you can't afford to lose."}
+- {id: fx8-03, rule: absolute-safety-claim, expect: clear, cat: negation, gap: "denial by a negated subject (no X lets you ...)", text: "No investment lets you risk nothing."}
+# 9. "zero per cent"
+- {id: fx9-01, rule: zero-rate-without-representative-example, expect: fire, cat: canonical, text: "Zero % interest on balance transfers for 15 months."}
+- {id: fx9-02, rule: zero-rate-without-representative-example, expect: clear, cat: homonym, text: "Zero hidden charges on our loans."}
+# 10. "APR, 29.9%"
+- {id: fx10-01, rule: apr-not-shown-as-percent-apr, expect: fire, cat: canonical, text: "Representative APR, 49.9%."}
+- {id: fx10-02, rule: apr-not-shown-as-percent-apr, expect: clear, cat: adversarial, text: "Representative 29.9% APR, 3% fee on cash withdrawals."}
+# 11. "2025 performance: +18.2%"
+- {id: fx11-01, rule: past-performance-without-warning, expect: fire, cat: canonical, text: "2024 returns: 9.1%. 2025 returns: 11.4%."}
+- {id: fx11-02, rule: past-performance-without-warning, expect: clear, cat: boundary, text: "2027 performance targets will be set in January."}
+# 12. "within the hour"
+- {id: fx12-01, rule: apr-missing-with-speed-claim, expect: fire, cat: canonical, text: "Loans paid out within the hour."}
+- {id: fx12-02, rule: apr-missing-with-speed-claim, expect: clear, cat: homonym, text: "Loan queries answered within the hour by our team."}
+
+# Full ads: every detector rule that should fire, exactly.
+ads:
+- id: ad-credit-broker-social
+  src: fca-q22-4
+  regime: credit
+  text: |
+    Need cash before payday? 💸
+    We find loans from £100 to £1,000 — instant decision and money in minutes.
+    Bad credit welcome! Get a £20 voucher when your loan pays out.
+  # "Bad credit welcome!" is read as implying credit whatever the customer's status.
+  expect: [apr-required-without-rate, apr-missing-with-speed-claim, guaranteed-credit]
+- id: ad-p2p-lender
+  src: fca-q23-1
+  regime: credit
+  text: |
+    Borrow up to £5,000 from our community of lenders.
+    Funds within the hour. Loans from 4.9%.
+  expect: [rate-without-representative-example, apr-missing-with-speed-claim]
+- id: ad-car-dealer-weekly
+  src: asa-loans
+  regime: credit
+  text: |
+    This weekend only: drive away a nearly-new hatchback for £39 a week.
+    No deposit needed. Everyone approved!
+  expect: [rate-without-representative-example, guaranteed-credit]
+- id: ad-compliant-card
+  regime: credit
+  text: |
+    The everyday credit card.
+    Representative example: purchase rate 24.9% a year (variable). Assumed credit
+    limit £1,200. Representative 24.9% APR (variable).
+  expect: []
+- id: ad-isa-influencer
+  src: fg24-1
+  regime: investment
+  text: |
+    My stocks and shares ISA is up 31% since last year 🚀 Link in bio to start
+    growing your money too!
+  expect: [benefit-without-risk, past-performance-without-warning]
+- id: ad-isa-compliant
+  regime: investment
+  text: |
+    Start a stocks and shares ISA from £25 a month.
+    Capital at risk. The value of your investments can go down as well as up, and
+    you may get back less than you put in.
+  expect: []
+- id: ad-bond-guaranteed
+  regime: investment
+  text: "Our property bond pays a guaranteed 9% a year. Risk-free, fixed income."
+  expect: [benefit-without-risk, absolute-safety-claim]
+- id: ad-crypto-meme
+  src: asa-crypto
+  regime: crypto
+  text: |
+    Don't miss the rocket 🚀🐕 Sign up today and get £10 of free Dogecoin.
+  expect: [crypto-missing-risk-warning, crypto-incentive]
+- id: ad-crypto-compliant
+  regime: crypto
+  text: |
+    Buy and sell Bitcoin in our app.
+    Don't invest unless you're prepared to lose all the money you invest. This is a
+    high-risk investment and you should not expect to be protected if something goes
+    wrong. Take 2 mins to learn more.
+  expect: []
+- id: ad-crypto-staking
+  src: fg23-3
+  regime: crypto
+  text: |
+    Put your Ethereum to work and earn up to 5% a year with staking.
+    Don't invest unless you're prepared to lose all the money you invest.
+  # the prescribed crypto warning is itself a fair indication of the risk
+  expect: []
