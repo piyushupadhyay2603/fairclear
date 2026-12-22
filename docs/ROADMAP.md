@@ -8,7 +8,7 @@
 - [x] Check every rule reference and Handbook link by hand, then set `verified: true` (see [RULE-SOURCES.md](RULE-SOURCES.md))
 - [x] Read the FCA Handbook Terms and Conditions and record what they allow (Open Government Licence; no scraping except through the API)
 - [x] About 15 rules across credit, investments and crypto, each with passing and failing examples (15)
-- [ ] Check the MiFID parallel to COBS 4.5.2R(2) (COBS 4.5A)
+- [x] Check the MiFID parallel to COBS 4.5.2R(2) (COBS 4.5A)
 - [x] A corpus of sample promotions written by us for tests, not copied from real firms (27)
 - [x] Choose a licence (MIT)
 - [ ] Publish v0.1.0 to PyPI (package built in `dist/`)
@@ -30,6 +30,8 @@ Candidates for later releases. None of these are checked against the Handbook ye
 - Investments: future and simulated past performance
 - Investments: risk warnings for other high-risk investments (peer-to-peer lending, mini-bonds, some crowdfunding)
 - Investments: tax treatment depends on personal circumstances and may change
+- Investments: no use of the FCA's or PRA's name in a way that suggests endorsement
+- Investments: risk warning for funds investing in inherently illiquid assets
 - New regimes: mortgages (MCOB 3A), banking and savings (BCOBS), insurance (ICOBS)
 
 ## Milestone 2: LLM judgement rules

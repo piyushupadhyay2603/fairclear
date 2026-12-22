@@ -610,7 +610,7 @@ def test_unverified_rule_is_marked_in_findings_and_cli(monkeypatch):
     )
     assert finding.verified is False
     result = CliRunner().invoke(app, ["check", "-", "-r", "investment"], input=text)
-    assert "(COBS 4.6.2R(4), reference not yet verified)" in result.output
+    assert "(COBS 4.6.2R(4), COBS 4.5A.10R(4), reference not yet verified)" in result.output
 
 
 def test_verified_rule_is_not_marked():

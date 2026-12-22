@@ -129,7 +129,7 @@
 
 - id: benefit-without-risk
   title: Benefits shown without the risks
-  handbook_ref: COBS 4.5.2R(2)
+  handbook_ref: COBS 4.5.2R(2), COBS 4.5A.3R(2)(b)
   handbook_url: https://handbook.fca.org.uk/handbook/cobs4/cobs4s5
   regimes: [investment, crypto]
   severity: breach
@@ -137,13 +137,14 @@
   detector: benefit-without-risk
   summary: >-
     If a promotion mentions potential benefits such as returns or growth, it must
-    also give a fair and prominent indication of the relevant risks. COBS 4.5 covers
-    non-MiFID business; MiFID business has a parallel requirement (not yet linked).
+    also give a fair and prominent indication of the relevant risks. COBS 4.5.2R
+    covers non-MiFID business and COBS 4.5A.3R the same requirement for MiFID
+    business. The link goes to COBS 4.5; COBS 4.5A is the next section.
   verified: true
 
 - id: past-performance-without-warning
   title: Past performance shown without a warning that it doesn't predict the future
-  handbook_ref: COBS 4.6.2R(4)
+  handbook_ref: COBS 4.6.2R(4), COBS 4.5A.10R(4)
   handbook_url: https://handbook.fca.org.uk/handbook/cobs4/cobs4s6
   regimes: [investment]
   severity: breach
@@ -154,7 +155,8 @@
     the figures are about the past and are not a reliable guide to future
     results. The other conditions on past performance (the period covered, the
     source of the figures, not making it the most prominent feature) are not
-    checked.
+    checked. COBS 4.6 covers non-MiFID business and COBS 4.5A.10R the same
+    requirement for MiFID business.
   verified: true
 
 - id: absolute-safety-claim
