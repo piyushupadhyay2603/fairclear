@@ -30,6 +30,9 @@ fairclear stays cite-only by choice, even though the licence would allow quoting
 | `consumer-understanding` | PRIN 2A.5.3R | The Consumer Duty outcome on consumer understanding. |
 | `apr-required-without-rate` | CONC 3.5.7R, CONC 3.5.8G | 3.5.7R(1) has three triggers for showing the representative APR: suggesting credit is available to people who might think their access is restricted, a favourable comparison with another person, product or service, and an incentive to apply for or take credit. 3.5.7R(3) exempts overdrafts from some firm types (CONC 5C.1.2R(2)), 0% APR credit and community finance lenders. 3.5.7R(1A): a cash sum for opening a payment account that doesn't mention an overdraft is not an incentive. 3.5.8G: a trading name, website or logo can trigger the rule, comparisons can be implied, and gifts, special offers, discounts and rewards can be incentives. We count a payment holiday as a special offer. Not checked: 3.5.7R(2), the APR must be at least as prominent as the trigger. (Checked on 22 December, version in force from 23 November 2026.) |
 | `apr-not-labelled-representative` | CONC 3.5.9R(3) | The representative APR must be accompanied by the word "representative", unless the APR shown applies to every agreement made as a result of the promotion. CONC 3.5.9-AG says the other representative APR rules still apply in that case. (Checked on 22 December. 3.5.9R was updated on 23 November 2026.) |
+| `apr-not-shown-as-percent-apr` | CONC 3.5.9R(1) | An APR in a promotion must be shown in the form "%APR". We flag the word-first form ("APR 29.9%") and a spelled-out percentage ("29.9 per cent APR"), but allow words between the figure and "APR" ("19.9% variable APR"), so this is a warning. (Checked on 22 December.) |
+| `apr-not-labelled-variable` | CONC 3.5.9R(2) | An APR that is subject to change must be accompanied by the word "variable". The text can't prove a rate can change, so we only flag it when the promotion itself says the rate is variable or may change. (Checked on 22 December.) |
+| `apr-missing-with-speed-claim` | CONC 3.5.7R(1)(c), CONC 3.5.8G(4) | 3.5.8G(4) says statements about the speed or ease of processing or granting an application, or of making funds available, may be an incentive under 3.5.7R(1)(c), depending on context. An incentive means the representative APR must be shown. Warning only, because it depends on context. (Checked on 22 December.) |
 
 ## Not yet verified
 
@@ -42,6 +45,4 @@ None at the moment. New rules are listed here until their reference has been che
 
 ## Rules found while checking, not yet implemented
 
-- CONC 3.5.9R(1): an APR must be shown in the form "%APR".
-- CONC 3.5.9R(2): an APR that can change must be accompanied by the word "variable".
-- CONC 3.5.8G(4): statements about speed or ease of approval or payout ("money in minutes") may be incentives under 3.5.7R(1)(c), depending on context.
+None at the moment.

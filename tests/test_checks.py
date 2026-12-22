@@ -1255,3 +1255,328 @@ def test_delta7_long_list_of_credit_problems_is_fast():
     start = time.perf_counter()
     rule_ids("ccj, " * 8000, Regime.CREDIT)
     assert time.perf_counter() - start < 1.0
+
+
+# CONC 3.5.9R(1): "%APR" form.
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Loans at APR 29.9% representative.",
+        "Representative APR: 19.9%.",
+        "APR - 34.9% representative.",
+        "Representative APR from 12.9%.",
+        "29.9 per cent APR representative.",
+        "Credit card with a 22.9 percent variable APR representative.",
+    ],
+)
+def test_apr_not_shown_as_percent_apr(text):
+    assert "apr-not-shown-as-percent-apr" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Representative 29.9% APR.",
+        "19.9% APR representative (variable).",
+        "22.9% variable APR representative.",
+        "Rep. 12.9% APR.",
+        "Borrow up to £5,000. No APR is shown in this post.",
+        "The interest rate is 9.9% a year.",
+    ],
+)
+def test_apr_shown_as_percent_apr(text):
+    assert "apr-not-shown-as-percent-apr" not in rule_ids(text, Regime.CREDIT)
+
+
+def test_percent_apr_form_is_credit_only():
+    assert "apr-not-shown-as-percent-apr" not in rule_ids("APR 29.9%.", Regime.INVESTMENT)
+
+
+# CONC 3.5.9R(2): "variable".
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Representative 19.9% APR. This is a variable rate.",
+        "Our card has a variable rate. Representative 24.9% APR.",
+        "Representative 7.9% APR. Rates may go up or down.",
+        "Representative 6.9% APR. The interest rate is subject to change.",
+        "A loan that tracks the Bank of England base rate. 5.9% APR representative.",
+    ],
+)
+def test_apr_not_labelled_variable(text):
+    assert "apr-not-labelled-variable" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # labelled
+        "Our card has a variable rate. Representative 24.9% APR (variable).",
+        "Variable interest. 19.9% variable APR representative.",
+        "Rates may change. Representative 7.9% APR variable.",
+        # nothing says the rate can change
+        "Representative 29.9% APR.",
+        "Fixed rate loan. Representative 6.4% APR.",
+        "Your rate won't change for the whole term. Representative 6.4% APR.",
+        # denied
+        "The rate is not variable. Representative 6.4% APR.",
+        # a rate that can change but no APR figure
+        "Variable rate savings account paying 4.1% AER.",
+    ],
+)
+def test_apr_labelled_variable_or_not_needed(text):
+    assert "apr-not-labelled-variable" not in rule_ids(text, Regime.CREDIT)
+
+
+# CONC 3.5.7R(1)(c) with CONC 3.5.8G(4): speed and ease claims.
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Instant decision on personal loans.",
+        "Need cash fast? Get the money in your account within minutes with our loans.",
+        "Loans approved in 60 seconds.",
+        "Same-day payouts on all our loans.",
+        "Our loans pay out within minutes.",
+        "Loans paid out in as little as 2 hours.",
+        "Quick and easy loans for any purpose.",
+        "BORROW UP TO £2,000\nDecision in seconds.",
+    ],
+)
+def test_apr_missing_with_speed_claim(text):
+    assert "apr-missing-with-speed-claim" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # the APR is there
+        "Instant decision on personal loans. Representative 19.9% APR.",
+        # not about credit
+        "Instant decision on your insurance quote.",
+        "Same-day delivery on all orders.",
+        "Apply for a loan online. Get a quote in 2 minutes.",
+        "We aim to reply to loan queries within 2 hours.",
+        # denied
+        "We don't offer instant decisions on loans.",
+        # 0% APR credit is exempt
+        "Interest-free credit on sofas with an instant decision.",
+    ],
+)
+def test_no_speed_claim_finding(text):
+    assert "apr-missing-with-speed-claim" not in rule_ids(text, Regime.CREDIT)
+
+
+def test_typical_apr_does_not_satisfy_speed_claim():
+    text = "Loans approved in minutes. Typical 29.9% APR."
+    assert "apr-missing-with-speed-claim" in rule_ids(text, Regime.CREDIT)
+
+
+def test_new_apr_rules_are_verified_warnings():
+    rules = {rule.id: rule for rule in load_rules()}
+    for rule_id in (
+        "apr-not-shown-as-percent-apr",
+        "apr-not-labelled-variable",
+        "apr-missing-with-speed-claim",
+    ):
+        assert rules[rule_id].verified is True
+        assert rules[rule_id].severity.value == "warning"
+
+
+# Review 8 fixes.
+@pytest.mark.parametrize(
+    "text",
+    [
+        # a correct "%APR" followed by another percentage
+        "Representative 29.9% APR\n5% cashback on first spend.",
+        "Representative 9.9% APR (variable) 2.5% arrangement fee.",
+        "9.9% APR representative 10% deposit required.",
+        "Representative 19.9% APR: 3% balance transfer fee.",
+    ],
+)
+def test_percent_apr_followed_by_another_figure_is_fine(text):
+    assert "apr-not-shown-as-percent-apr" not in rule_ids(text, Regime.CREDIT)
+
+
+def test_word_first_does_not_cross_lines():
+    # Reading across a line break caused false alarms ("29.9% APR\n5% cashback"), so a
+    # label on the line above a figure is not treated as the word-first form.
+    assert "apr-not-shown-as-percent-apr" not in rule_ids(
+        "Representative APR\n29.9%", Regime.CREDIT
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # personalised-rate wording is not a changeable rate
+        "Representative 19.9% APR. Rate offered may vary depending on your circumstances.",
+        "Representative 19.9% APR. The rate you are offered may change depending on your"
+        " credit score.",
+        "Representative 12.9% APR. The rate we offer you depends on your circumstances"
+        " and may increase.",
+        "Representative 9.9% APR. Rates may vary.",
+        # questions and rhetoric
+        "Why not a variable rate? Fixed is better. Representative 6.4% APR.",
+        "Worried your rate could go up? Ours is fixed. Representative 6.4% APR.",
+        # labelled on the next line
+        "Representative 19.9% APR.\nVariable rate.",
+        "Representative 19.9% APR\n(variable)",
+    ],
+)
+def test_variable_not_needed_or_labelled(text):
+    assert "apr-not-labelled-variable" not in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Our rate is variable. Representative 29.9% APR.",
+        "Rate: variable.\nRepresentative 24.9% APR.",
+        "Interest rates are variable. Representative 22.9% APR.",
+        "Representative 24.9% APR. The interest rate is variable.",
+        # a label on a later line, after another sentence, doesn't count
+        "Representative 19.9% APR. Apply today.\n\nVariable rate.",
+    ],
+)
+def test_variable_rate_statements(text):
+    assert "apr-not-labelled-variable" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Decision in principle in 60 seconds on our credit card.",
+        "Instant decision in principle on personal loans.",
+        "Instantly approved loans.",
+        "Get approved instantly for a credit card.",
+        "Instant-decision loans.",
+        "Loans decided in five minutes.",
+        "Get a decision on your loan in under 2 minutes.",
+        "Loan funds in a couple of hours.",
+        "Receive your loan in 1 hour.",
+        "Get the loan within one hour of approval.",
+        "Fast cash loans.",
+        "Quick decisions on car finance.",
+    ],
+)
+def test_more_speed_claims(text):
+    assert "apr-missing-with-speed-claim" in rule_ids(text, Regime.CREDIT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # neighbouring "interest" or "rates" isn't enough credit context
+        "Instant decision on car insurance. Low interest on premium.",
+        "Instant decision on your travel insurance. Great rates for families.",
+        # denied
+        "Don't expect instant decisions on loans; we check carefully.",
+        "Do not expect loans approved in minutes from us.",
+        # time not about credit
+        "Talk to an adviser instantly. We reply within minutes.",
+        "Fast delivery on all orders. Spread the cost with our store card.",
+        "Apply for a loan online in minutes.",
+    ],
+)
+def test_speed_claim_false_alarms(text):
+    assert "apr-missing-with-speed-claim" not in rule_ids(text, Regime.CREDIT)
+
+
+def test_dont_expect_is_a_denial_only_in_its_clause():
+    text = "Don't expect long waits, our loans pay out within minutes."
+    assert "apr-missing-with-speed-claim" in rule_ids(text, Regime.CREDIT)
+
+
+# Delta review fixes.
+@pytest.mark.parametrize(
+    ("text", "regime", "rule"),
+    [
+        # "don't expect" must not hide a claim later in the clause (shared negation list)
+        (
+            "We don't expect to refuse, guaranteed approval whatever your credit history.",
+            Regime.CREDIT,
+            "guaranteed-credit",
+        ),
+        (
+            "Don't expect delays: guaranteed approval whatever your credit history.",
+            Regime.CREDIT,
+            "guaranteed-credit",
+        ),
+        (
+            "Don't expect to lose money, risk-free investing.",
+            Regime.INVESTMENT,
+            "absolute-safety-claim",
+        ),
+        (
+            "Don't expect delays: our loans pay out within minutes.",
+            Regime.CREDIT,
+            "apr-missing-with-speed-claim",
+        ),
+        # real variable statements that mention "offer" or "depend"
+        (
+            "Our variable rate depends on the Bank of England base rate. 19.9% APR.",
+            Regime.CREDIT,
+            "apr-not-labelled-variable",
+        ),
+        (
+            "The rate can change depending on the base rate. Representative 19.9% APR.",
+            Regime.CREDIT,
+            "apr-not-labelled-variable",
+        ),
+        (
+            "The interest rate we offer may change at any time. Representative 19.9% APR.",
+            Regime.CREDIT,
+            "apr-not-labelled-variable",
+        ),
+        (
+            "Rates are variable and depend on your circumstances. Representative 19.9% APR.",
+            Regime.CREDIT,
+            "apr-not-labelled-variable",
+        ),
+        # an unrelated "variable" line below doesn't count as the label
+        (
+            "Rates may change.\nRepresentative 19.9% APR\nVariable annual fee waived.",
+            Regime.CREDIT,
+            "apr-not-labelled-variable",
+        ),
+        (
+            "Rates may change.\nRepresentative 19.9% APR\n\nVariable",
+            Regime.CREDIT,
+            "apr-not-labelled-variable",
+        ),
+        # same-day payout
+        ("Loans paid out the same day.", Regime.CREDIT, "apr-missing-with-speed-claim"),
+        ("Credit. Money in your account same day.", Regime.CREDIT, "apr-missing-with-speed-claim"),
+    ],
+)
+def test_delta_review_fires(text, regime, rule):
+    assert rule in rule_ids(text, regime)
+
+
+@pytest.mark.parametrize(
+    ("text", "rule"),
+    [
+        (
+            "Use our quick loan calculator to see what you could borrow.",
+            "apr-missing-with-speed-claim",
+        ),
+        (
+            "Try our fast credit check tool, no impact on your score.",
+            "apr-missing-with-speed-claim",
+        ),
+        ("Quick credit card comparisons.", "apr-missing-with-speed-claim"),
+        ("Fast cash withdrawals from your credit card.", "apr-missing-with-speed-claim"),
+        ("Quick decisions about your savings. Loans available.", "apr-missing-with-speed-claim"),
+        (
+            "We offer car insurance. Decision in 5 minutes. Pay monthly.",
+            "apr-missing-with-speed-claim",
+        ),
+        (
+            "Rates may change.\nVariable rate. Representative 19.9% APR.",
+            "apr-not-labelled-variable",
+        ),
+        ("Rates may change.\nRepresentative 19.9% APR\nVariable rate", "apr-not-labelled-variable"),
+    ],
+)
+def test_delta_review_does_not_fire(text, rule):
+    assert rule not in rule_ids(text, Regime.CREDIT)

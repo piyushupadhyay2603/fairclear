@@ -69,6 +69,48 @@
     to 0% APR credit, or to some overdrafts and community finance lenders.
   verified: true
 
+- id: apr-not-shown-as-percent-apr
+  title: APR not written in the "%APR" form
+  handbook_ref: CONC 3.5.9R(1)
+  handbook_url: https://handbook.fca.org.uk/handbook/conc3/conc3s5
+  regimes: [credit]
+  severity: warning
+  kind: detector
+  detector: apr-not-shown-as-percent-apr
+  summary: >-
+    An APR in a credit promotion should be written as a percentage followed by "APR",
+    as in "29.9% APR". Forms like "APR 29.9%" or "29.9 per cent APR" don't follow it.
+  verified: true
+
+- id: apr-not-labelled-variable
+  title: Changeable APR without the word "variable"
+  handbook_ref: CONC 3.5.9R(2)
+  handbook_url: https://handbook.fca.org.uk/handbook/conc3/conc3s5
+  regimes: [credit]
+  severity: warning
+  kind: detector
+  detector: apr-not-labelled-variable
+  summary: >-
+    If the APR can change, the word "variable" must go with it, as in "19.9% APR
+    representative (variable)". This fires when the promotion says the rate is
+    variable or may change but an APR figure doesn't say "variable".
+  verified: true
+
+- id: apr-missing-with-speed-claim
+  title: Speed or ease claim about credit without a representative APR
+  handbook_ref: CONC 3.5.7R(1)(c), CONC 3.5.8G(4)
+  handbook_url: https://handbook.fca.org.uk/handbook/conc3/conc3s5
+  regimes: [credit]
+  severity: warning
+  kind: detector
+  detector: apr-missing-with-speed-claim
+  summary: >-
+    Claims about how quickly or easily someone can get a decision or the money (for
+    example "instant decision" or "money in minutes") can count as an incentive to
+    take credit, which means the representative APR must be shown. Whether it counts
+    depends on context, so check before treating this as a breach.
+  verified: true
+
 - id: guaranteed-credit
   title: Credit offered as if anyone will be accepted
   handbook_ref: CONC 3.3.3R(1)

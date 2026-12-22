@@ -82,6 +82,27 @@
   actual: [guaranteed-credit]
   note: Rhetoric about other people's claims. fairclear reads it as a claim.
 
+- id: credit-12-apr-word-first
+  regime: credit
+  text: |
+    Personal loans from £1,000 to £15,000.
+    Representative example: borrow £5,000 over 36 months at a fixed rate of 9.9% a
+    year. APR 9.9% representative. 36 monthly repayments of £160.60. Total amount
+    payable £5,781.60.
+  expected: [apr-not-shown-as-percent-apr]
+
+- id: credit-13-variable-not-labelled
+  regime: credit
+  text: |
+    A credit card with a variable rate that may change over time.
+    Representative 24.9% APR.
+  expected: [rate-without-representative-example, apr-not-labelled-variable]
+
+- id: credit-14-speed-claim
+  regime: credit
+  text: "Short of cash? Our loans pay out within minutes. Apply today."
+  expected: [apr-missing-with-speed-claim]
+
 # ---- investment ----
 
 - id: invest-01-compliant-isa

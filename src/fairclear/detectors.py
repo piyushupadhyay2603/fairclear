@@ -290,6 +290,163 @@ def apr_required_without_rate(text: str) -> str | None:
     return None
 
 
+# CONC 3.5.9R(1): an APR must be shown as "%APR", as in "29.9% APR". Flags the forms
+# that put the word first ("APR 29.9%", "APR: 29.9%") or spell out the percentage
+# ("29.9 per cent APR", "29.9 per cent variable APR"). A "%" figure with words before
+# "APR" ("19.9% variable APR") is allowed. This is a warning.
+_SPACE = r"[ \t]"
+_APR_WORD_FIRST = (
+    rf"\b{_APR}(?:{_SPACE}*(?:{_APR_WORD}|of|is|from|just|only|up to|at|[:\-–]))*{_SPACE}*"
+    rf"\d+(?:\.\d+)?{_SPACE}*(?:%|per{_SPACE}?cent\b)"
+)
+_SPELLED_PERCENT_APR = rf"\b\d+(?:\.\d+)?\s*per\s?cent\s*(?:{_APR_WORD}\s*){{0,2}}{_APR}"
+# "29.9% APR" just before the match means its "APR" belongs to that figure, as in
+# "29.9% APR 10% deposit".
+_FIGURE_BEFORE_APR = rf"{_PERCENT}\s*(?:{_APR_WORD}\s*){{0,2}}\Z"
+
+
+@detector("apr-not-shown-as-percent-apr")
+def apr_not_shown_as_percent_apr(text: str) -> str | None:
+    pattern = f"{_APR_WORD_FIRST}|{_SPELLED_PERCENT_APR}"
+    for match in re.finditer(pattern, text, flags=re.IGNORECASE):
+        if not _find(_FIGURE_BEFORE_APR, text[max(match.start() - 30, 0) : match.start()]):
+            return _quote(text, match)
+    return None
+
+
+# CONC 3.5.9R(2): an APR that can change must carry the word "variable". The text alone
+# can't prove the rate can change, so this only fires (as a warning) when the promotion
+# itself says the rate is variable or may change, and an APR figure lacks the word.
+_RATE_WORD = r"(?:rates?|aprs?|interest(?: rates?)?)"
+_RATE_IS_VARIABLE = (
+    r"\bvariable[\s-]+(?:rates?|interest|aprs?)\b"
+    rf"|\b{_RATE_WORD}\s+(?:is|are)\s+variable\b|\b{_RATE_WORD}\s*:\s*variable\b"
+    r"|\b(?:tracks?|tracker|linked to)\b[^.!?\n]{0,30}?\bbase rate\b"
+)
+# "Vary" is left out: "the rate you're offered may vary" is about the rate a customer
+# gets, not a rate that changes later.
+_RATE_MAY_CHANGE = (
+    rf"\b{_RATE_WORD}\b[^.!?\n]{{0,30}}?\b(?:may|can|could|might|will)\s+"
+    r"(?:change|go up|rise|increase)\b"
+    rf"|\b{_RATE_WORD}\b[^.!?\n]{{0,30}}?\b(?:is|are)\s+subject to change\b"
+)
+# The rate a customer is offered depends on them: "the rate you are offered may change
+# depending on your credit score" is not a changeable rate.
+_PERSONAL_RATE = (
+    r"\byou(?:'re| are)?\s+offered\b|\boffered to you\b|\boffer you\b"
+    r"|\bdepend(?:s|ing)? on your\b|\byour (?:personal )?circumstances\b"
+    r"|\bcredit (?:score|history|rating|record)\b"
+)
+_VARIABLE_LABEL = r"\bvariable\b"
+# A label on the line just below, as ads often set it out: "29.9% APR\nVariable rate".
+_VARIABLE_NEXT_LINE = (
+    r"\A[^.!?\n]*[.!?]?[ \t]*\n[ \t]*\(?variable"
+    r"(?:\s+(?:rate|interest|apr)\b|[ \t]*\)?[ \t]*[.!]?[ \t]*(?:\n|\Z))"
+)
+# A standalone label just before: "Variable rate. Representative 19.9% APR". It must
+# start its own line or sentence: "Our card has a variable rate. 19.9% APR" is a
+# statement, not a label.
+_VARIABLE_BEFORE = (
+    r"[.!?\n][ \t]*\(?variable(?:\s+(?:rate|interest|apr))?\)?\s*[.:\-–]?\s*"
+    r"(?:representative\s*|rep\.?\s*)?\Z"
+)
+
+
+def _rate_can_change(text: str) -> bool:
+    for sentence in re.finditer(_SENTENCE, text):
+        words = sentence.group()
+        if words.rstrip().endswith("?"):
+            continue  # a question, not a statement
+        if _first_unnegated(_RATE_IS_VARIABLE, text, sentence.start(), sentence.end()):
+            return True
+        if _find(_PERSONAL_RATE, words):
+            continue
+        if _first_unnegated(_RATE_MAY_CHANGE, text, sentence.start(), sentence.end()):
+            return True
+    return False
+
+
+@detector("apr-not-labelled-variable")
+def apr_not_labelled_variable(text: str) -> str | None:
+    if not _rate_can_change(text):
+        return None
+    for match in re.finditer(_APR_FIGURE, text, flags=re.IGNORECASE):
+        # Same clause and same line; the lines above and below are checked separately.
+        before = re.split(rf"{_CLAUSE_END}|\n", text[max(match.start() - 30, 0) : match.start()])[
+            -1
+        ]
+        after_raw = text[match.end() : match.end() + 40]
+        after = re.split(rf"{_CLAUSE_END}|\n", after_raw)[0]
+        if _find(_VARIABLE_LABEL, f"{before} {match.group()} {after}"):
+            continue
+        if re.search(_VARIABLE_NEXT_LINE, after_raw, flags=re.IGNORECASE):
+            continue
+        window = text[max(match.start() - 40, 0) : match.start()]
+        if _find(_VARIABLE_BEFORE, ("\n" if match.start() <= 40 else "") + window):
+            continue
+        return _quote(text, match)
+    return None
+
+
+# CONC 3.5.8G(4): claims about how fast or easy it is to get a decision or the money can
+# be an incentive under CONC 3.5.7R(1)(c), which then needs a representative APR. The
+# guidance says this depends on context, so this is a warning.
+_NUMBER_WORD = r"(?:one|two|three|four|five|ten|fifteen|twenty|thirty|sixty|a few|a couple of)"
+_QUICK_TIME = (
+    r"(?:with)?in\s+(?:(?:as little as|as few as|just|only|under|less than)\s+)?"
+    rf"(?:seconds|minutes|an hour|(?:\d+|{_NUMBER_WORD})\s*(?:seconds?|minutes?|mins?|hours?))\b"
+)
+_SPEED_CLAIM = (
+    r"\b(?:instant|immediate|same[- ]day|on[- ]the[- ]spot)[- ]+"
+    r"(?:decisions?|approvals?|loans?|cash|credit|payouts?|funds|money|lending"
+    r"|decisions? in principle)\b"
+    r"|\b(?:approved|accepted|decided|paid out)\s+instantly\b"
+    r"|\binstantly\s+(?:approved|accepted|decided)\b"
+    rf"|\b(?:decisions?|decisions? in principle|approvals?|approved|accepted|decided)\b"
+    rf"[^.!?\n]{{0,25}}?\b{_QUICK_TIME}"
+    rf"|\b(?:money|cash|funds|payouts?|your loan|the loan)\b[^.!?\n]{{0,25}}?\b{_QUICK_TIME}"
+    r"|\b(?:fast|quick|rapid|speedy)\s+(?:cash|loans?|credit|funds|approvals?|decisions?)\b"
+    # tools and topics, not speed: "quick loan calculator", "fast credit check"
+    r"(?!\s+(?:cards?\s+)?(?:calculators?|comparisons?|compare|checks?|checkers?|scores?"
+    r"|tools?|withdrawals?|guides?|sites?|searches?)\b)"
+    r"(?![^.!?\n]{0,15}\b(?:about|on|for)\s+(?:your\s+)?(?:savings|isa|insurance|pension)\b)"
+    r"|\b(?:money|cash|funds|your loan|the loan|loans?)\b[^.!?\n]{0,25}?"
+    r"\b(?:the\s+)?same[- ]day\b"
+    r"|\b(?:loans?|credit|finance)\s+(?:(?:is|are|can be|will be)\s+)?"
+    rf"(?:pays?|paid|paying)\s+out\b[^.!?\n]{{0,15}}?\b{_QUICK_TIME}"
+    r"|\bquick (?:and|&) easy\s+(?:loans?|credit|finance|borrowing)\b"
+)
+# "Don't expect instant decisions": only the next couple of words are denied, so
+# "don't expect delays: loans paid out within minutes" is still a claim.
+_DONT_EXPECT = r"\b(?:don'?t|do not|never)\s+expect\s+(?:[\w'-]+\s+){0,2}\Z"
+# Neighbouring sentences only supply credit context with a clear credit word, not
+# "rates", "interest" or "cards", which also appear in insurance and savings copy.
+_STRONG_CREDIT_WORD = (
+    r"\b(?:loans?|credit|finance|borrow\w*|lend(?:er|ers|ing)|mortgages?|overdrafts?|apr"
+    r"|pay later)\b"
+)
+
+
+@detector("apr-missing-with-speed-claim")
+def apr_missing_with_speed_claim(text: str) -> str | None:
+    for match in re.finditer(_APR_FIGURE, text, flags=re.IGNORECASE):
+        if not _find(_TYPICAL_APR, text[max(match.start() - 15, 0) : match.end()]):
+            return None
+    if _find(_INTEREST_FREE, text) and not _cost_of_credit_matches(text, zero=False):
+        return None
+    sentences = list(re.finditer(_SENTENCE, text))
+    for i, sentence in enumerate(sentences):
+        neighbours = " ".join(s.group() for s in sentences[max(i - 1, 0) : i + 2])
+        if not (_find(_CREDIT_WORD, sentence.group()) or _find(_STRONG_CREDIT_WORD, neighbours)):
+            continue
+        match = _first_unnegated(_SPEED_CLAIM, text, sentence.start(), sentence.end())
+        while match and _find(_DONT_EXPECT, text[max(match.start() - 30, 0) : match.start()]):
+            match = _first_unnegated(_SPEED_CLAIM, text, match.end(), sentence.end())
+        if match:
+            return _quote(text, match)
+    return None
+
+
 # CONC 3.3.3R(1): don't say or imply credit is available whatever the customer's
 # circumstances. "Bad credit considered" and "subject to status" are fine: they
 # don't promise acceptance.

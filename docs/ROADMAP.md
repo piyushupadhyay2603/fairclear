@@ -7,11 +7,30 @@
 - [x] First detectors: representative example (with a separate check for 0% offers), benefits without risks, absolute safety claims, crypto risk warning
 - [x] Check every rule reference and Handbook link by hand, then set `verified: true` (see [RULE-SOURCES.md](RULE-SOURCES.md))
 - [x] Read the FCA Handbook Terms and Conditions and record what they allow (Open Government Licence; no scraping except through the API)
-- [ ] About 15 rules across credit, investments and crypto, each with passing and failing examples (12 so far). Next candidates are listed in [RULE-SOURCES.md](RULE-SOURCES.md).
+- [x] About 15 rules across credit, investments and crypto, each with passing and failing examples (15)
 - [ ] Check the MiFID parallel to COBS 4.5.2R(2) (COBS 4.5A)
-- [x] A corpus of sample promotions written by us for tests, not copied from real firms (24 to start)
+- [x] A corpus of sample promotions written by us for tests, not copied from real firms (27)
 - [x] Choose a licence (MIT)
 - [ ] Publish v0.1.0 to PyPI (package built in `dist/`)
+
+## Rule coverage
+
+fairclear does not aim to cover every FCA rule. Some rules can't be checked from the text of a promotion alone (they depend on the firm, the audience or the customer journey), and the rules change often. The goal is to cover the most common promotion problems in credit, investment and crypto ads well, with few false alarms, and to make adding a rule easy.
+
+### Rule backlog
+
+Candidates for later releases. None of these are checked against the Handbook yet: each needs its reference verified by hand before it is added (see [RULE-SOURCES.md](RULE-SOURCES.md)).
+
+- Credit: risk warning and debt-advice signpost for high-cost short-term credit
+- Credit: secured credit must say security is required and what it is (CONC 3.5.11R)
+- Credit: credit brokers must say they are a broker, not a lender, and disclose fees
+- Credit: debt solution promotions
+- Credit: buy now, pay later promotions
+- Investments: the other past performance conditions (period shown, source, prominence)
+- Investments: future and simulated past performance
+- Investments: risk warnings for other high-risk investments (peer-to-peer lending, mini-bonds, some crowdfunding)
+- Investments: tax treatment depends on personal circumstances and may change
+- New regimes: mortgages (MCOB 3A), banking and savings (BCOBS), insurance (ICOBS)
 
 ## Milestone 2: LLM judgement rules
 
