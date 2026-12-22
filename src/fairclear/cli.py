@@ -1,3 +1,4 @@
+import re
 import sys
 from pathlib import Path
 from typing import Annotated
@@ -5,11 +6,26 @@ from typing import Annotated
 import typer
 
 from fairclear.engine import check as run_check
-from fairclear.models import Regime
+from fairclear.models import Regime, RejectReason, Source
 
 EXIT_OK = 0
 EXIT_BREACH = 1
 EXIT_ERROR = 2
+
+_REJECTED = {
+    RejectReason.QUOTE_NOT_FOUND: "quoted words not in the promotion",
+    RejectReason.UNKNOWN_RULE: "named a rule it wasn't asked about",
+    RejectReason.MALFORMED: "were incomplete",
+}
+# Control characters, zero-width characters and text-direction overrides.
+_HIDDEN = re.compile(r"[\x00-\x08\x0e-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
+
+
+def _plain(text: str) -> str:
+    """Model text on one line, without hidden characters, so it can't send escape
+    codes, reorder what's shown or print lines that look like findings."""
+    return " ".join(_HIDDEN.sub("", text).split())
+
 
 app = typer.Typer(help="Check UK financial promotions against FCA rules.", no_args_is_help=True)
 
@@ -41,13 +57,25 @@ def check(
             ref = finding.handbook_ref
             if not finding.verified:
                 ref += ", reference not yet verified"
-            typer.echo(f"[{finding.severity}] {finding.title} ({ref})")
+            by_llm = " [LLM]" if finding.source == Source.LLM else ""
+            typer.echo(f"[{finding.severity}]{by_llm} {finding.title} ({ref})")
             if finding.evidence:
                 typer.echo(f'    "{finding.evidence}"')
-            typer.echo(f"    {finding.message}")
+            if finding.explanation:
+                typer.echo(f"    {_plain(finding.explanation)}")
+            else:
+                typer.echo(f"    {finding.message}")
+            if finding.suggested_rewrite:
+                typer.echo(f'    Suggested: "{_plain(finding.suggested_rewrite)}"')
             typer.echo(f"    {finding.handbook_url}")
         if report.skipped:
             typer.echo(f"Not checked yet (needs an LLM): {', '.join(report.skipped)}")
+        if report.judged:
+            typer.echo(f"Checked by an LLM: {', '.join(report.judged)}")
+        for reason, label in _REJECTED.items():
+            count = sum(1 for r in report.rejected if r.reason == reason)
+            if count:
+                typer.echo(f"Ignored {count} LLM finding(s) that {label}.")
         if not report.findings:
             typer.echo("No problems found by the automatic checks.")
 
