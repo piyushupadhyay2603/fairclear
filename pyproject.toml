@@ -30,6 +30,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/piyushupadhyay2603/fairclear"
+Documentation = "https://piyushupadhyay2603.github.io/fairclear/"
 Source = "https://github.com/piyushupadhyay2603/fairclear"
 Issues = "https://github.com/piyushupadhyay2603/fairclear/issues"
 Changelog = "https://github.com/piyushupadhyay2603/fairclear/commits/main"
@@ -82,6 +83,9 @@ dev = [
     "mcp>=2.4,<3",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
+]
+docs = [
+    "zensical>=0.1.7,<0.2",
 ]
 
 [tool.ruff]

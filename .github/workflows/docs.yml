@@ -1,0 +1,43 @@
+# Builds the documentation site on every pull request, failing on broken links or a
+# missing README section, and publishes it to GitHub Pages from main. Publishing needs
+# GitHub Pages turned on once: Settings > Pages > Source: GitHub Actions.
+name: Docs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --locked --only-group docs zensical build --clean --strict
+      - if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name == 'push'
+    # One deploy at a time; a newer push waits rather than racing an older one.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6.0.0
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

@@ -1,8 +1,8 @@
 # How well the LLM judge agrees with the labels
 
-`scripts/eval_judge.py` runs every labelled promotion in [`corpus/`](../corpus) through the LLM judge and compares its findings with the labels. This page records the results.
+`scripts/eval_judge.py` runs every labelled promotion in [`corpus/`](https://github.com/piyushupadhyay2603/fairclear/tree/main/corpus) through the LLM judge and compares its findings with the labels. This page records the results.
 
-**What this measures, and what it doesn't.** The labels were written by fairclear's authors, who are developers, not compliance professionals. They are deliberately conservative. "concern" means the problem is plain on the page or matches a pattern the FCA or ASA has published action on. "clean" means the copy is plainly balanced. Anything else is "borderline" and isn't scored. So these numbers show how often the judge agrees on clear cases. They don't show whether it gets regulatory calls right. See the top of [`corpus/judgement.yaml`](../corpus/judgement.yaml) for how the labels work.
+**What this measures, and what it doesn't.** The labels were written by fairclear's authors, who are developers, not compliance professionals. They are deliberately conservative. "concern" means the problem is plain on the page or matches a pattern the FCA or ASA has published action on. "clean" means the copy is plainly balanced. Anything else is "borderline" and isn't scored. So these numbers show how often the judge agrees on clear cases. They don't show whether it gets regulatory calls right. See the top of [`corpus/judgement.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/judgement.yaml) for how the labels work.
 
 ## Run it
 
@@ -12,7 +12,7 @@ uv run --extra openai python scripts/eval_judge.py --llm openai:gpt-5.5 --set ho
 uv run python scripts/eval_judge.py --rescore results.json   # after changing a label; no LLM calls
 ```
 
-There are two sets of promotions. `--set tuning`, the default, uses `corpus/promotions.yaml` and `corpus/judgement.yaml` (55 promotions); the prompt and rule descriptions were tuned on these. `--set holdout` uses [`corpus/holdout.yaml`](../corpus/holdout.yaml) (25 promotions), written and labelled before the judge was run on them and kept apart from tuning, so a change can be measured on promotions it wasn't shaped by.
+There are two sets of promotions. `--set tuning`, the default, uses `corpus/promotions.yaml` and `corpus/judgement.yaml` (55 promotions); the prompt and rule descriptions were tuned on these. `--set holdout` uses [`corpus/holdout.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/holdout.yaml) (25 promotions), written and labelled before the judge was run on them and kept apart from tuning, so a change can be measured on promotions it wasn't shaped by.
 
 What each column means:
 
