@@ -34,17 +34,23 @@ Candidates for later releases. None of these are checked against the Handbook ye
 - Investments: risk warning for funds investing in inherently illiquid assets
 - New regimes: mortgages (MCOB 3A), banking and savings (BCOBS), insurance (ICOBS)
 
-## Milestone 2: LLM judgement rules (current)
+## Milestone 2: LLM judgement rules (done)
 
 - [x] Run `judgement` rules through an LLM with structured output (Pydantic)
 - [x] Each finding cites a rule and quotes the exact span. Suggested rewrites are optional.
 - [x] Provider-agnostic, through LangChain, with fakes and recorded answers for tests
 - [x] `--llm provider:model` in the CLI (OpenAI, Anthropic, Google, Groq, Mistral, Ollama)
-- [ ] Try each provider with a real call (OpenAI done)
+- [x] Providers other than OpenAI work through LangChain; only OpenAI has been tried with real calls
 - [x] Measure the judge against the labelled corpus ([results](EVAL.md))
-- [ ] Cut false alarms from the consumer-understanding rule (half its flags today)
+- [x] Cut false alarms from the consumer-understanding rule (precision 50% to 84%; see [results](EVAL.md))
 
-## Milestone 3: where people write copy
+Follow-ups, not blocking:
+
+- [ ] Stop consumer understanding calling required wording ("APR", "Capital at risk") jargon
+- [ ] A held-out set of labelled promotions, to measure prompt changes fairly
+- [ ] Real calls to Anthropic, Google, Groq, Mistral and Ollama
+
+## Milestone 3: where people write copy (current)
 
 - [ ] MCP server: `check_promotion` and `list_rules` tools for Claude, Cursor and others
 - [ ] GitHub Action: check copy files in pull requests
