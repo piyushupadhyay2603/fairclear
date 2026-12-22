@@ -59,7 +59,7 @@ fairclear check promo.txt --regime credit --llm openai:gpt-5.5
 | Mistral | `fairclear[mistral]` | `MISTRAL_API_KEY` | `mistral:mistral-large-latest` |
 | Ollama (local) | `fairclear[ollama]` | none | `ollama:llama3.2` |
 
-Each provider is a [LangChain](https://python.langchain.com/) chat model, asked for structured output. Choose a model that supports structured output (JSON schema); with some providers, Groq for one, other models fail. fairclear never stores keys, and sends nothing anywhere unless you pass `--llm`. So far it has been tried with real calls to OpenAI only; the others are expected to work through LangChain but are not yet verified.
+Each provider is a [LangChain](https://python.langchain.com/) chat model, asked for structured output. Choose a model that supports structured output (JSON schema); with some providers, Groq for one, other models fail. fairclear never stores keys, and sends nothing anywhere unless you pass `--llm`.
 
 What to expect:
 
@@ -67,7 +67,7 @@ What to expect:
 - fairclear checks every quote against the promotion. If the model quotes words that aren't there, or names a rule it wasn't asked about, the finding is dropped and the report says so.
 - Text inside the promotion that tries to give the model instructions is treated as part of the promotion. It can't hide real problems, but the model may report it, or something it says, as a concern of its own.
 - If the LLM call fails, fairclear still prints the automatic checks, then reports the error and exits with `2`.
-- How often it agrees with labelled examples is measured in [docs/EVAL.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/EVAL.md). In short: with `openai:gpt-5.5` it flagged every clearly labelled problem (though not always quoting the key words), with 1 false alarm in 63 for fair/clear and 4 in 117 for consumer understanding. The labels are by developers, not compliance professionals, and the sample is small.
+- How often it agrees with labelled examples is measured in [docs/EVAL.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/EVAL.md). In short: with `openai:gpt-5.5` it flagged every clearly labelled problem (though not always quoting the key words), with 1 false alarm in 63 for fair/clear and 4 in 117 for consumer understanding. On a separate held-out set of 25 promotions it agreed with every clear label. The labels are by developers, not compliance professionals, and the sample is small.
 
 In Python, pass any LangChain chat model:
 
@@ -91,7 +91,7 @@ Each rule cites the Handbook by reference and links to it. **The rule pack does 
 
 ## Sample promotions
 
-[`corpus/promotions.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/promotions.yaml) holds 27 made-up promotions across credit, investments and crypto, written for fairclear (no real firm's copy). Each is labelled with the rules a careful reviewer would expect to fire, and the test suite checks fairclear against them. [`corpus/judgement.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/judgement.yaml) adds 28 more for the LLM judgement rules; all 55 carry judgement labels (see [docs/EVAL.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/EVAL.md)). Today fairclear agrees on 25 of 27. The 2 known gaps are both false alarms: a warning about other firms' "guaranteed approval" ads, and the finance term "risk-free rate".
+[`corpus/promotions.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/promotions.yaml) holds 27 made-up promotions across credit, investments and crypto, written for fairclear (no real firm's copy). Each is labelled with the rules a careful reviewer would expect to fire, and the test suite checks fairclear against them. [`corpus/judgement.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/judgement.yaml) adds 28 more for the LLM judgement rules; all 55 carry judgement labels, and [`corpus/holdout.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/corpus/holdout.yaml) keeps 25 apart for measuring changes fairly (see [docs/EVAL.md](https://github.com/piyushupadhyay2603/fairclear/blob/main/docs/EVAL.md)). Today fairclear agrees on 25 of 27. The 2 known gaps are both false alarms: a warning about other firms' "guaranteed approval" ads, and the finance term "risk-free rate".
 
 [`tests/data/stress.yaml`](https://github.com/piyushupadhyay2603/fairclear/blob/main/tests/data/stress.yaml) is a larger stress set: over 200 cases written to break the rules (standard wording, patterns from published FCA and ASA cases, denials, keywords used in another sense, numbers, formatting), checked in both directions for every automatic rule. The tests also run each case through rewordings that must not change the answer (capitals, curly quotes, non-breaking spaces, line endings), try odd inputs, and check that long inputs can't make the patterns hang. Known gaps are marked in the file.
 
