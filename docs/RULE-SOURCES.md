@@ -1,8 +1,18 @@
 # Rule sources
 
-Every rule in `src/fairclear/rules/` cites the FCA Handbook by reference and links to it. This file records when each reference was checked by hand against the live Handbook, and what the check found. It summarises in our own words, because the Handbook's reuse terms restrict copying.
+Every rule in `src/fairclear/rules/` cites the FCA Handbook by reference and links to it. This file records when each reference was checked by hand against the live Handbook, and what the check found. It summarises in our own words (see [Handbook terms of use](#handbook-terms-of-use) below).
 
 Handbook links use the current format, `https://handbook.fca.org.uk/handbook/<sourcebook><chapter>/<sourcebook><chapter>s<section>`. Lettered sections don't follow the obvious pattern: COBS 4.12A is at `cobs4s17`. Old `www.handbook.fca.org.uk/handbook/CONC/3/5.html` links redirect to the new format.
+
+## Handbook terms of use
+
+Read on 21 December 2026, at https://handbook.fca.org.uk/footer-widget/terms-and-conditions. In summary:
+
+- **Reuse is allowed** under the Open Government Licence v3.0 (clause 25), as long as the source is acknowledged, for example with "© FCA" (clause 26). Some Handbook material comes from EUR-Lex (CC BY 4.0) or ESMA and carries those terms instead (clause 23).
+- **Automated access is not allowed** without the FCA's written consent, except through the official Handbook API (clause 35.3). fairclear must not scrape or monitor the Handbook website. Any future "watch for rule changes" feature has to use the API, which needs a free API token.
+- The definitive text is the one in the published Instruments (clause 27), and the site gives no warranty of accuracy (clause 28).
+
+fairclear stays cite-only by choice, even though the licence would allow quoting: references and links keep the rule pack small and always point to the live, definitive text. Our summaries are our own words.
 
 ## Checked on 20 December 2026
 

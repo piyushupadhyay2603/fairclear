@@ -44,7 +44,7 @@ Rules live in [`src/fairclear/rules/`](src/fairclear/rules/) as YAML. There are 
 - **detector**: a deterministic check in Python, for mechanical requirements. Example: "an interest rate is shown, so is there a representative example?"
 - **judgement**: a check that needs reading in context, such as overall balance or whether the language is plain. An LLM will run these. They are listed as "not checked" until it does.
 
-Each rule cites the Handbook by reference and links to it. **The rule pack does not contain FCA Handbook text.** Summaries are written in our own words, because the FCA restricts republishing its content. `verified: true` means the reference and link were checked by hand against the live Handbook. [docs/RULE-SOURCES.md](docs/RULE-SOURCES.md) records when, and what each rule is based on. Findings from a rule that isn't verified yet say "reference not yet verified".
+Each rule cites the Handbook by reference and links to it. **The rule pack does not contain FCA Handbook text.** Summaries are written in our own words, and links always point to the live, definitive text. (The Handbook can be reused under the Open Government Licence; see [docs/RULE-SOURCES.md](docs/RULE-SOURCES.md#handbook-terms-of-use).) `verified: true` means the reference and link were checked by hand against the live Handbook. [docs/RULE-SOURCES.md](docs/RULE-SOURCES.md) records when, and what each rule is based on. Findings from a rule that isn't verified yet say "reference not yet verified".
 
 ## Known limitations
 
@@ -63,7 +63,7 @@ The LLM judgement rules (see the roadmap) are meant to cover these. Treat every 
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). This covers fairclear's own code and text. The FCA Handbook is not included and remains the FCA's.
+MIT. See [LICENSE](LICENSE). This covers fairclear's own code and text. The FCA Handbook is not included. Handbook references are © FCA.
 
 ## Status
 
